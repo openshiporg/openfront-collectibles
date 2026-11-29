@@ -23,6 +23,7 @@ function CheckRow({ name, label, defaultChecked }: { name: string; label: string
 
 export function OrderFulfillmentPageClient({ order, requirements, evidence }: { order: any; requirements: any[]; evidence: any[] }) {
   const current = requirements[0];
+  const hasSlab = (order.lineItems ?? []).some((l: any) => l.productVariant?.stockKind === 'graded');
   const currency = String(order.currency?.code || '').toUpperCase();
   const title = `Order #${order.displayId}`;
   const address = order.shippingAddress;
@@ -38,8 +39,8 @@ export function OrderFulfillmentPageClient({ order, requirements, evidence }: { 
       header={
         <PageTitle
           title={title}
-          tone={current ? 'ok' : 'warn'}
-          state={current ? 'Requirements set' : 'Needs requirements'}
+          tone={current ? 'ok' : hasSlab ? 'warn' : 'muted'}
+          state={current ? 'Requirements set' : hasSlab ? 'Needs requirements' : 'Standard shipping'}
           meta={[order.user?.name || order.email, order.total, day(order.createdAt)].filter(Boolean).join(' · ')}
           actions={
             <>

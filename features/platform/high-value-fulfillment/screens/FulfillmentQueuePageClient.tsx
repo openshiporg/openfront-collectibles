@@ -32,7 +32,7 @@ export function FulfillmentQueuePageClient({ queue, page, pageSize, items, count
         <PageTitle
           title="High-Value Fulfillment"
           tone={counts.needs ? 'warn' : 'muted'}
-          state={counts.needs ? `${counts.needs} need requirements` : 'All open orders have requirements'}
+          state={counts.needs ? `${counts.needs} need requirements` : 'No slab orders waiting'}
         />
       }
     >
@@ -57,8 +57,8 @@ export function FulfillmentQueuePageClient({ queue, page, pageSize, items, count
                 key={order.id}
                 href={`/dashboard/platform/high-value-fulfillment/${order.id}`}
                 title={`#${order.displayId}`}
-                tone={order.hasRequirement ? 'ok' : 'warn'}
-                state={order.hasRequirement ? 'Requirements set' : 'Needs requirements'}
+                tone={order.hasRequirement ? 'ok' : order.hasSlab ? 'warn' : 'muted'}
+                state={order.hasRequirement ? 'Requirements set' : order.hasSlab ? 'Needs requirements' : 'Standard shipping'}
                 meta={[order.user?.name || order.email, plural(order.lineItemsCount ?? 0, 'item'), order.fulfillmentsCount ? plural(order.fulfillmentsCount, 'shipment') : 'Not shipped', day(order.createdAt)].filter(Boolean).join(' · ')}
                 trailing={order.total}
               />

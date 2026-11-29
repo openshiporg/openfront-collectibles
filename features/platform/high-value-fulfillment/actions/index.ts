@@ -5,7 +5,7 @@ import { keystoneClient } from '../../../dashboard/lib/keystoneClient';
 import { parseMajorToMinor } from '../../../lib/minor-units';
 import { EVIDENCE_TYPES, OPEN_ORDER_STATUSES, type QueueKey } from '../lib/constants';
 
-const ORDER_ROW = `id displayId status email total rawTotal createdAt currency { code } user { id name email } lineItemsCount fulfillmentsCount`;
+const ORDER_ROW = `lineItems { productVariant { stockKind } } id displayId status email total rawTotal createdAt currency { code } user { id name email } lineItemsCount fulfillmentsCount`;
 
 /** Order ids that already have at least one requirement (requirements are few per order). */
 async function ordersWithRequirements(): Promise<string[]> {
@@ -17,8 +17,10 @@ async function ordersWithRequirements(): Promise<string[]> {
 export async function getFulfillmentQueue(queue: QueueKey, take = 25, skip = 0) {
   const withRequirements = await ordersWithRequirements();
   const open = { status: { in: OPEN_ORDER_STATUSES } };
+  // Only an order with a graded slab is asked for requirements; staff can still set them on any open order.
+  const needs = { AND: [open, { lineItems: { some: { productVariant: { stockKind: { equals: 'graded' } } } } }, { id: { notIn: withRequirements } }] };
   const where =
-    queue === 'needs' ? { AND: [open, { id: { notIn: withRequirements } }] }
+    queue === 'needs' ? needs
     : queue === 'set' ? { AND: [open, { id: { in: withRequirements } }] }
     : open;
   const response = await keystoneClient(
@@ -31,7 +33,7 @@ export async function getFulfillmentQueue(queue: QueueKey, take = 25, skip = 0) 
     }`,
     {
       where, take, skip,
-      needs: { AND: [open, { id: { notIn: withRequirements } }] },
+      needs,
       set: { AND: [open, { id: { in: withRequirements } }] },
       all: open,
     }
@@ -41,7 +43,7 @@ export async function getFulfillmentQueue(queue: QueueKey, take = 25, skip = 0) 
   return {
     success: true as const,
     data: {
-      items: (response.data.items ?? []).map((o: any) => ({ ...o, hasRequirement: ids.has(o.id) })),
+      items: (response.data.items ?? []).map(({ lineItems, ...o }: any) => ({ ...o, hasRequirement: ids.has(o.id), hasSlab: (lineItems ?? []).some((l: any) => l.productVariant?.stockKind === 'graded') })),
       count: response.data.count ?? 0,
       counts: { needs: response.data.needs ?? 0, set: response.data.set ?? 0, all: response.data.all ?? 0 },
     },
@@ -55,7 +57,7 @@ export async function getOrderFulfillment(orderId: string) {
         id displayId status email total createdAt currency { code }
         user { id name email }
         shippingAddress { firstName lastName address1 address2 city province postalCode country { iso2 name } }
-        lineItems { id title quantity sku variantTitle formattedTotal }
+        lineItems { id title quantity sku variantTitle formattedTotal productVariant { stockKind } }
         fulfillments(orderBy: [{ createdAt: desc }]) { id shippedAt canceledAt createdAt shippingLabels { id carrier trackingNumber status } }
       }
       requirements: fulfillmentRequirements(where: $req, orderBy: [{ createdAt: desc }]) {
