@@ -355,3 +355,107 @@ export async function removeBuylistEntryAction(_prev: unknown, form: FormData): 
   revalidatePath('/dashboard/platform/buylist');
   return { success: true, data: { id } };
 }
+
+// ---- Stock import: a CSV of singles, checked first, then stocked row by row ----
+
+export type StockImportRow = { line: number; set: string; number: string; condition: string; finish: string; quantity: number; cost: string; price: string; card?: string; error?: string; sku?: string };
+
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let field = '';
+  let quoted = false;
+  const source = text.replace(/^\uFEFF/, '');
+  for (let i = 0; i < source.length; i++) {
+    const ch = source[i];
+    if (quoted) {
+      if (ch === '"' && source[i + 1] === '"') { field += '"'; i++; }
+      else if (ch === '"') quoted = false;
+      else field += ch;
+    } else if (ch === '"') quoted = true;
+    else if (ch === ',') { row.push(field); field = ''; }
+    else if (ch === '\n' || ch === '\r') {
+      if (ch === '\r' && source[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some((value) => value.trim() !== '')) rows.push(row);
+      row = [];
+    } else field += ch;
+  }
+  row.push(field);
+  if (row.some((value) => value.trim() !== '')) rows.push(row);
+  return rows;
+}
+
+const CONDITION_WORDS: Record<string, string> = { NM: 'NM', 'NEAR MINT': 'NM', LP: 'LP', 'LIGHTLY PLAYED': 'LP', MP: 'MP', 'MODERATELY PLAYED': 'MP', HP: 'HP', 'HEAVILY PLAYED': 'HP', DMG: 'DMG', DAMAGED: 'DMG' };
+const FINISH_VALUES = ['normal', 'holofoil', 'reverse_holofoil', 'first_edition_holofoil', 'first_edition_normal', 'unlimited_holofoil', 'unlimited_normal'];
+const bareNumber = (value: string) => value.split('/')[0].trim().replace(/^0+(?=\d)/, '').toLowerCase();
+
+/** Checks a stock CSV and, when `apply` is set and every row is good, stocks it. Columns: set, number, condition, finish, quantity, cost, price. */
+export async function importStockAction(_prev: unknown, form: FormData): Promise<Result<{ applied: boolean; rows: StockImportRow[]; stocked: number; copies: number }>> {
+  const apply = form.get('apply') === 'true';
+  const text = String(form.get('csv') ?? '');
+  if (!text.trim()) return { success: false, error: 'Choose a CSV file' };
+  if (text.length > 2_000_000) return { success: false, error: 'The file is larger than 2 MB. Split it and import in parts.' };
+  const table = parseCsv(text);
+  const header = (table.shift() ?? []).map((h) => h.trim().toLowerCase());
+  const column = (name: string) => header.indexOf(name);
+  for (const name of ['set', 'number', 'condition', 'quantity']) {
+    if (column(name) < 0) return { success: false, error: `The file has no "${name}" column. Columns: set, number, condition, finish, quantity, cost, price.` };
+  }
+  if (table.length === 0) return { success: false, error: 'The file has a header and no rows' };
+  if (table.length > 500) return { success: false, error: 'The file has more than 500 rows. Split it and import in parts.' };
+
+  const sets = await run<{ collectibleSets: { id: string; handle: string; code: string; name: string }[] }>(`query { collectibleSets(take: 1000) { id handle code name } }`);
+  if (!sets.success) return { success: false, error: 'Stock not imported. Check your permissions.' };
+  const findSet = (value: string) => {
+    const key = value.trim().toLowerCase();
+    const matches = sets.data.collectibleSets.filter((s) => s.handle?.toLowerCase() === key || s.code?.toLowerCase() === key || s.name?.toLowerCase() === key);
+    const exact = matches.find((s) => s.handle?.toLowerCase() === key);
+    return exact ?? (matches.length === 1 ? matches[0] : matches.length > 1 ? 'ambiguous' as const : null);
+  };
+
+  const get = (cells: string[], name: string) => (column(name) >= 0 ? (cells[column(name)] ?? '').trim() : '');
+  const rows: (StockImportRow & { catalogItemId?: string })[] = table.map((cells, index) => ({
+    line: index + 2, set: get(cells, 'set'), number: get(cells, 'number'), condition: get(cells, 'condition'), finish: get(cells, 'finish'),
+    quantity: Number(get(cells, 'quantity')), cost: get(cells, 'cost'), price: get(cells, 'price'),
+  }));
+
+  const cardsBySet = new Map<string, any[]>();
+  for (const row of rows) {
+    const condition = CONDITION_WORDS[row.condition.toUpperCase()];
+    const finish = row.finish.toLowerCase().replace(/[\s-]+/g, '_');
+    const set = row.set ? findSet(row.set) : null;
+    if (!row.set || !row.number) { row.error = 'Set and number are required'; continue; }
+    if (set === 'ambiguous') { row.error = `More than one set matches "${row.set}". Use the set id from the export file.`; continue; }
+    if (!set) { row.error = `No set "${row.set}"`; continue; }
+    if (!condition) { row.error = 'Condition must be NM, LP, MP, HP or DMG'; continue; }
+    if (finish && !FINISH_VALUES.includes(finish)) { row.error = `Finish must be empty or one of: ${FINISH_VALUES.join(', ')}`; continue; }
+    if (!Number.isSafeInteger(row.quantity) || row.quantity < 1 || row.quantity > 9999) { row.error = 'Quantity must be a whole number, 1 to 9999'; continue; }
+    if (row.cost && minorUnits(row.cost) == null) { row.error = 'Cost must be an amount like 12.50'; continue; }
+    if (row.price && (minorUnits(row.price) == null || minorUnits(row.price)! < 1)) { row.error = 'Price must be an amount like 12.50'; continue; }
+    if (!cardsBySet.has(set.id)) {
+      const cards = await run<{ catalogItems: any[] }>(
+        `query($set: ID!) { catalogItems(where: { collectibleSet: { id: { equals: $set } }, kind: { equals: "single" } }, take: 2000) { id title cardNumber } }`, { set: set.id });
+      cardsBySet.set(set.id, cards.success ? cards.data.catalogItems : []);
+    }
+    const wanted = bareNumber(row.number);
+    const found = cardsBySet.get(set.id)!.filter((c) => c.cardNumber === row.number || bareNumber(c.cardNumber || '') === wanted);
+    if (found.length !== 1) { row.error = found.length ? `More than one card is numbered ${row.number} in ${set.name}` : `No card numbered ${row.number} in ${set.name}`; continue; }
+    row.condition = condition; row.finish = finish; row.card = `${found[0].title} ${found[0].cardNumber ?? ''}`.trim(); row.catalogItemId = found[0].id;
+  }
+
+  const clean = ({ catalogItemId: _id, ...row }: StockImportRow & { catalogItemId?: string }) => row;
+  if (!apply || rows.some((row) => row.error)) return { success: true, data: { applied: false, rows: rows.map(clean), stocked: 0, copies: 0 } };
+
+  let stocked = 0;
+  let copies = 0;
+  for (const row of rows) {
+    const response = await run<{ stockCardSingle: any }>(`mutation Stock($input: JSON!) { stockCardSingle(input: $input) }`, {
+      input: { catalogItemId: row.catalogItemId, condition: row.condition, finish: row.finish || null, quantity: row.quantity, unitCostMinor: row.cost ? minorUnits(row.cost) : null, priceMinor: row.price ? minorUnits(row.price) : null },
+    });
+    if (!response.success) { row.error = 'Not stocked. Rows above this one were stocked; fix this row and import the rest.'; break; }
+    row.sku = response.data.stockCardSingle?.sku; stocked += 1; copies += row.quantity;
+  }
+  revalidatePath('/dashboard/platform/cards', 'layout');
+  return { success: true, data: { applied: true, rows: rows.map(clean), stocked, copies } };
+}

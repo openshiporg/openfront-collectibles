@@ -1,6 +1,7 @@
 import { SetSummary } from '@/features/storefront/components/cards';
 import { getCardSets, getSetStrips } from '../actions';
 import { DeskEmpty, DeskError, DeskFrame, DeskLink } from '../components/frame';
+import { StockImport } from '../components/StockImport';
 import { plural } from '@/features/platform/lib/plural'
 
 export async function CardSetsPage() {
@@ -16,8 +17,9 @@ export async function CardSetsPage() {
     <DeskFrame
       title="Cards & sets"
       meta={`${plural(list.length, 'set')} · ${plural(stocked, 'card')} in stock`}
-      actions={<><DeskLink href="/dashboard/platform/pricing">Market & repricing</DeskLink><DeskLink href="/dashboard/card-sets">Edit sets</DeskLink></>}
+      actions={<><DeskLink href="/dashboard/platform/pricing">Market & repricing</DeskLink><a href="/dashboard/platform/cards/export" download className="inline-flex min-h-9 items-center border border-border px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted max-sm:min-h-10">Export stock (CSV)</a><DeskLink href="/dashboard/card-sets">Edit sets</DeskLink></>}
     >
+      <StockImport />
       {list.length === 0 ? (
         <DeskEmpty>No card sets yet. Onboarding imports the set checklists; sets can also be added under Edit sets.</DeskEmpty>
       ) : (
