@@ -32,7 +32,7 @@ export function FulfillmentQueuePageClient({ queue, page, pageSize, items, count
         <PageTitle
           title="High-Value Fulfillment"
           tone={counts.needs ? 'warn' : 'muted'}
-          state={counts.needs ? `${counts.needs} need requirements` : 'No slab orders waiting'}
+          state={counts.needs ? `${counts.needs} ${counts.needs === 1 ? 'needs' : 'need'} requirements` : 'No slab orders waiting'}
         />
       }
     >
