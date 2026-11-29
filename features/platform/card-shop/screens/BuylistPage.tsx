@@ -1,6 +1,7 @@
 import { CardArt, CONDITIONS, OfferTable, RarityMark, conditionLabel, finishLabel, money, observedDay } from '@/features/storefront/components/cards';
 import { offerForCondition } from '@/features/keystone/lib/pokemon/pricing';
 import { getActiveBuylist } from '../actions';
+import { AddBuylistCard, BuylistEntryEditor, BuylistTerms } from '../components/BuylistEditor';
 import { DeskEmpty, DeskError, DeskFrame, DeskLink, DeskSection } from '../components/frame';
 
 const pct = (bp: number | null | undefined) => (bp == null ? '—' : `${(bp / 100).toFixed(bp % 100 ? 1 : 0)}%`);
@@ -15,10 +16,13 @@ export async function BuylistPage({ workbench }: { workbench?: React.ReactNode }
     <DeskFrame
       title="Buylist"
       meta={buylist ? `${buylist.name} · ${buylist.status === 'active' ? 'Open' : 'Closed'} · ${buylist.entries.length} cards` : 'No buylist'}
-      actions={<><DeskLink href="/dashboard/platform/trade-ins">Trade-ins</DeskLink>{buylist ? <DeskLink href={`/dashboard/buylists/${buylist.id}`}>Edit terms</DeskLink> : null}<DeskLink href="/dashboard/buylist-entries/create">Add a card</DeskLink></>}
+      actions={<><DeskLink href="/dashboard/platform/trade-ins">Trade-ins</DeskLink></>}
     >
       {!buylist ? (
-        <DeskEmpty>No buylist yet. Create one under Edit terms to publish what the shop buys.</DeskEmpty>
+        <DeskSection title="Terms">
+          <p className="text-sm text-muted-foreground">No buylist yet. Set the terms to publish what the shop buys.</p>
+          <BuylistTerms />
+        </DeskSection>
       ) : (
         <>
           <DeskSection title="Terms">
@@ -34,9 +38,11 @@ export async function BuylistPage({ workbench }: { workbench?: React.ReactNode }
               </div>
             </dl>
             {buylist.publicNotes ? <p className="max-w-[70ch] text-sm text-muted-foreground">{buylist.publicNotes}</p> : null}
+            <BuylistTerms buylist={buylist} />
           </DeskSection>
 
           <DeskSection title="Cards we buy" meta={`${buylist.entries.filter((e: any) => e.hotlist).length} on the hotlist`}>
+            <AddBuylistCard buylistId={buylist.id} />
             {buylist.entries.length === 0 ? (
               <DeskEmpty>No cards on the buylist.</DeskEmpty>
             ) : (
@@ -54,7 +60,7 @@ export async function BuylistPage({ workbench }: { workbench?: React.ReactNode }
                       <CardArt src={card?.imageUrl} alt={`${card?.title ?? 'Card'} art`} />
                       <div className="grid content-start gap-1 text-sm">
                         <div className="flex flex-wrap items-baseline gap-x-2">
-                          <a href={`/dashboard/buylist-entries/${entry.id}`} className="font-medium text-foreground underline-offset-4 hover:underline">{card?.title ?? 'Unlinked entry'}</a>
+                          <span className="font-medium text-foreground">{card?.title ?? 'Unlinked entry'}</span>
                           <RarityMark rarity={card?.rarity} />
                           {entry.hotlist ? <span className="border border-foreground px-1 text-xs font-semibold uppercase tracking-wide text-foreground">Hotlist</span> : null}
                           {entry.active !== 'active' ? <span className="text-xs text-muted-foreground">Paused</span> : null}
@@ -72,6 +78,9 @@ export async function BuylistPage({ workbench }: { workbench?: React.ReactNode }
                       </div>
                       <div className="col-span-2 sm:col-span-1">
                         <OfferTable offers={offers as any} currencyCode={buylist.currencyCode} />
+                      </div>
+                      <div className="col-span-full">
+                        <BuylistEntryEditor entry={entry} />
                       </div>
                     </li>
                   );
