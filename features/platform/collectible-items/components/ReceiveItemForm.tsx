@@ -78,6 +78,12 @@ export function ReceiveItemForm({
         maker: form.get('maker'),
         year: form.get('year'),
         condition: form.get('condition'),
+        gradeCompany: form.get('gradeCompany'),
+        grade: form.get('grade'),
+        gradeLabel: form.get('gradeLabel'),
+        certificate: form.get('certificate'),
+        consignor: form.get('consignor'),
+        commissionPercent: form.get('commissionPercent'),
         publish,
       })
       if (!result.success) return setError(result.error)
@@ -180,6 +186,47 @@ export function ReceiveItemForm({
           <div className="grid gap-1.5 sm:col-span-2">
             <Label htmlFor="rc-condition">Condition *</Label>
             <Input id="rc-condition" name="condition" required maxLength={300} className="min-h-10" />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <SectionTitle meta="Optional">Grade</SectionTitle>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor="rc-grader">Grading company</Label>
+            <OptionSelect id="rc-grader" name="gradeCompany" className={selectCls} defaultValue="">
+              <option value="">Not graded</option>
+              <option value="PSA">PSA</option>
+              <option value="BGS">BGS</option>
+              <option value="CGC">CGC</option>
+            </OptionSelect>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="rc-grade">Grade</Label>
+            <Input id="rc-grade" name="grade" inputMode="decimal" maxLength={4} placeholder="10" className="min-h-10 font-mono" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="rc-cert">Certificate number</Label>
+            <Input id="rc-cert" name="certificate" maxLength={40} pattern="[A-Za-z0-9-]+" className="min-h-10 font-mono" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="rc-grade-label">Label</Label>
+            <Input id="rc-grade-label" name="gradeLabel" maxLength={60} placeholder="Gem Mint" className="min-h-10" />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <SectionTitle meta="Optional">Consignment</SectionTitle>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid gap-1.5">
+            <Label htmlFor="rc-consignor">Consignor</Label>
+            <Input id="rc-consignor" name="consignor" maxLength={120} className="min-h-10" />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="rc-commission">Commission %</Label>
+            <Input id="rc-commission" name="commissionPercent" inputMode="decimal" maxLength={6} placeholder="15" className="min-h-10 font-mono" />
           </div>
         </div>
       </section>

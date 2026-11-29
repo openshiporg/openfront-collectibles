@@ -291,7 +291,29 @@ export async function receiveItem(input: Record<string, unknown>): Promise<{ suc
   const year = yearText ? Number(yearText) : undefined;
   if (year !== undefined && (!Number.isInteger(year) || year < 0 || year > 9999)) return { success: false, error: 'Year is invalid' };
 
+  // Grade and consignment are optional; each is sent only when its first field is filled.
+  let grade: { company: string; grade: string; label?: string; certificate: string } | undefined;
+  const company = text(input.gradeCompany, 10).toUpperCase();
+  if (company) {
+    const value = text(input.grade, 20);
+    const certificate = text(input.certificate, 40);
+    if (!['PSA', 'BGS', 'CGC'].includes(company)) return { success: false, error: 'Grading company must be PSA, BGS or CGC' };
+    if (!/^(10|[1-9](\.5)?)$/.test(value)) return { success: false, error: 'Grade must be 1 to 10 in half steps' };
+    if (company === 'PSA' && value === '9.5') return { success: false, error: 'PSA does not grade 9.5' };
+    if (!/^[A-Za-z0-9-]+$/.test(certificate)) return { success: false, error: 'Enter the certificate number (letters, numbers and dashes)' };
+    grade = { company, grade: value, certificate, ...(text(input.gradeLabel, 60) ? { label: text(input.gradeLabel, 60) } : {}) };
+  }
+  let consignment: { consignor: string; commissionBasisPoints: number } | undefined;
+  const consignor = text(input.consignor, 120);
+  if (consignor) {
+    const percent = Number(text(input.commissionPercent, 6));
+    if (!text(input.commissionPercent, 6) || !Number.isFinite(percent) || percent < 0 || percent > 100) return { success: false, error: 'Commission must be 0 to 100 percent' };
+    consignment = { consignor, commissionBasisPoints: Math.round(percent * 100) };
+  }
+
   const payload = {
+    ...(grade ? { grade } : {}),
+    ...(consignment ? { consignment } : {}),
     code,
     title: text(input.title, 300),
     category: String(input.category),
