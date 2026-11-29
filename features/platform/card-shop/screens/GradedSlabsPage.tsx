@@ -50,7 +50,7 @@ export async function GradedSlabsPage() {
                     <span className="shrink-0 font-semibold tabular-nums text-foreground">{money(price?.amount, price?.currency?.code ?? 'USD')}</span>
                   </div>
                   <span className="text-xs tabular-nums text-muted-foreground">
-                    {[state, unit?.ownershipBasis === 'consigned' ? 'Consigned' : null, grade?.certificateReference ? `Cert ${grade.certificateReference}${sample ? ' (sample)' : ''}` : null, variant.sku].filter(Boolean).join(' · ')}
+                    {[state, unit?.ownershipBasis === 'consigned' ? 'Consigned' : null, grade?.certificateReference && !sample ? `Cert ${grade.certificateReference}` : 'No certificate number', variant.sku].filter(Boolean).join(' · ')}
                   </span>
                 </div>
               </li>

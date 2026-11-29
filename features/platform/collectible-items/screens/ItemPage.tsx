@@ -75,7 +75,7 @@ export async function ItemPage({ params }: { params: Promise<{ id: string }> }) 
       key: `g-${o.id}`, at: o.observedAt, kind: 'Grade',
       title: <span className="font-mono tabular-nums">{[o.gradingCompany?.code, o.reportedGrade].filter(Boolean).join(' ')}</span>,
       state: humanize(o.verificationState), tone: VERIFICATION_TONES[o.verificationState] ?? 'muted',
-      meta: [o.reportedLabel, o.certificateReference && `Cert ${o.certificateReference}`, o.gradingCompany?.name].filter(Boolean).join(' · '),
+      meta: [o.reportedLabel, o.certificateReference && !/^SAMPLE-/i.test(o.certificateReference) && `Cert ${o.certificateReference}`, o.gradingCompany?.name].filter(Boolean).join(' · '),
       note: o.disclaimer, isPublic: o.publiclyVisible,
     })),
     ...(item.provenanceEvents || []).map((o: any) => ({

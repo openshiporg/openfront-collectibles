@@ -292,7 +292,7 @@ export const DESKS: Record<DeskKind, Desk> = {
           title: r.specimen?.displayName || 'Item',
           state: VERIFICATION_STATUSES.find((x) => x.value === r.verificationState)?.label || humanize(r.verificationState),
           tone: toneOf(VERIFICATION_STATUSES, r.verificationState),
-          meta: join(r.certificateReference ? `Cert ${r.certificateReference}` : null, r.publiclyVisible ? 'Public' : 'Private', day(r.observedAt)),
+          meta: join(r.certificateReference && !/^SAMPLE-/i.test(r.certificateReference) ? `Cert ${r.certificateReference}` : 'No certificate number', r.publiclyVisible ? 'Public' : 'Private', day(r.observedAt)),
           trailing: join(r.gradingCompany?.code, r.reportedGrade),
         }),
       },
