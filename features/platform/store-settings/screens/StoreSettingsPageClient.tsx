@@ -33,6 +33,7 @@ interface StoreSettingsPageClientProps {
     homepageDescription: string;
   } | null;
   initialError: string | null;
+  canEdit?: boolean;
 }
 
 function MarkTile({ svg, rotation, className }: { svg: string; rotation: string; className?: string }) {
@@ -46,7 +47,7 @@ function MarkTile({ svg, rotation, className }: { svg: string; rotation: string;
   );
 }
 
-export function StoreSettingsPageClient({ initialData, initialError }: StoreSettingsPageClientProps) {
+export function StoreSettingsPageClient({ initialData, initialError, canEdit = true }: StoreSettingsPageClientProps) {
   // What the storefront shows today: a store without a chosen registry mark gets the collectibles default.
   const live = storeBrand(initialData);
   const [name, setName] = useState(initialData?.name || '');
@@ -94,7 +95,9 @@ export function StoreSettingsPageClient({ initialData, initialError }: StoreSett
     <div className="w-full max-w-6xl space-y-8 px-4 pb-24 pt-4 md:px-6 md:pb-10">
       <PageTitle
         title="Store settings"
-        actions={
+        state={canEdit ? undefined : 'View only'}
+        tone="muted"
+        actions={canEdit ? (
           <StoreSettingsSaveBar
             isSaving={isLoading}
             button={
@@ -105,11 +108,11 @@ export function StoreSettingsPageClient({ initialData, initialError }: StoreSett
               </Track>
             }
           />
-        }
+        ) : undefined}
       />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <div className="min-w-0 space-y-8">
+        <fieldset disabled={!canEdit} className="min-w-0 space-y-8 border-0 p-0 disabled:opacity-80">
           <section className="space-y-4">
             <SectionTitle>Store</SectionTitle>
             <div className="grid gap-1.5">
@@ -260,7 +263,7 @@ export function StoreSettingsPageClient({ initialData, initialError }: StoreSett
             </div>
             {logoIcon.trim() && !safeLogo && <p role="alert" className="text-sm text-destructive">Not a valid, safe SVG</p>}
           </section>
-        </div>
+        </fieldset>
 
         <aside className="space-y-3 lg:sticky lg:top-4 lg:self-start" aria-label="Preview">
           <SectionTitle>Preview</SectionTitle>
