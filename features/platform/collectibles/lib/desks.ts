@@ -6,7 +6,6 @@ export type DeskKind =
   | 'catalog'
   | 'inventory'
   | 'commerce'
-  | 'auctions'
   | 'consignment'
   | 'buylist'
   | 'evidence'
@@ -166,34 +165,6 @@ export const DESKS: Record<DeskKind, Desk> = {
           title: r.title, state: humanize(r.status), tone: toneOf(LISTING_STATUSES, r.status),
           meta: join(r.inventoryUnit?.sku, humanize(r.format)),
           trailing: r.priceMinor != null ? money(r.priceMinor, r.currencyCode) : 'Unpriced',
-        }),
-      },
-    ],
-  },
-  auctions: {
-    title: 'Auctions',
-    attention: { queue: 'auctions', statuses: ['active'], label: 'live', tone: 'ok', clear: 'No live auctions' },
-    links: [{ label: 'Orders', href: '/dashboard/platform/orders' }],
-    queues: [
-      {
-        key: 'auctions', title: 'Auctions', type: 'Auction', list: 'auctions', path: 'auctions',
-        statusField: 'status', statuses: AUCTION_STATUSES, orderBy: 'endAt',
-        fields: 'status startAt endAt currentAmountMinor openingAmountMinor currencyCode reserveMet bidCount listing { title }',
-        row: (r) => ({
-          title: r.listing?.title || 'Auction', state: AUCTION_STATUSES.find((x) => x.value === r.status)?.label || humanize(r.status),
-          tone: toneOf(AUCTION_STATUSES, r.status),
-          meta: join(`Ends ${dateTime(r.endAt)}`, `${r.bidCount ?? 0} bids`, r.reserveMet ? 'Reserve met' : 'Reserve not met'),
-          trailing: money(r.bidCount ? r.currentAmountMinor : r.openingAmountMinor, r.currencyCode),
-        }),
-      },
-      {
-        key: 'bids', title: 'Bids', type: 'Bid', list: 'bids', path: 'bids',
-        statusField: 'status', statuses: BID_STATUSES, orderBy: 'acceptedAt',
-        fields: 'status amountMinor currencyCode acceptedAt rejectionReason auction { listing { title } }',
-        row: (r) => ({
-          title: r.auction?.listing?.title || 'Auction', state: humanize(r.status), tone: toneOf(BID_STATUSES, r.status),
-          meta: join(dateTime(r.acceptedAt), r.rejectionReason),
-          trailing: money(r.amountMinor, r.currencyCode),
         }),
       },
     ],

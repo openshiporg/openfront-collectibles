@@ -37,7 +37,6 @@ export const PLATFORM_PAGE_LIST: Record<string, string> = {
   disputes: 'dispute-cases',
   'high-value-fulfillment': 'fulfillment-requirements',
   'collectible-commerce': 'listings',
-  auctions: 'auctions',
   collectors: 'collector-profiles',
   sellers: 'seller-profiles',
   apps: 'oauth-apps',

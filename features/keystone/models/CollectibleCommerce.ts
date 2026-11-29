@@ -65,7 +65,8 @@ export const Listing = list({
 });
 
 export const Offer = list({
-  ui: lockedRecordUi,
+  // Not sold yet (bidding and offers are closed): kept out of the dashboard until they are.
+  ui: { ...lockedRecordUi, isHidden: true },
   access: { operation: { query: canReadPrivateOffers, create: () => false, update: () => false, delete: () => false } },
   fields: {
     listing: relationship({ ref: 'Listing.offers' }),
@@ -103,7 +104,7 @@ export const OfferRevision = list({
 
 export const Auction = list({
   access: { operation: { query: canReadPrivateAuctions, create: () => false, update: () => false, delete: () => false } },
-  ui: { ...{ listView: { initialColumns: ['listing', 'status', 'startAt', 'endAt', 'currentAmountMinor', 'bidCount'] } }, ...lockedRecordUi, itemView: { ...{}, ...lockedRecordUi.itemView } },
+  ui: { ...{ listView: { initialColumns: ['listing', 'status', 'startAt', 'endAt', 'currentAmountMinor', 'bidCount'] } }, ...lockedRecordUi, isHidden: true, itemView: { ...{}, ...lockedRecordUi.itemView } },
   fields: {
     listing: relationship({ ref: 'Listing.auction' }),
     status: select({ type: 'string', options: ['draft', 'scheduled', 'active', 'ended', 'cancelled', 'settled'], defaultValue: 'draft' }),
@@ -129,7 +130,8 @@ export const Auction = list({
 });
 
 export const Bid = list({
-  ui: lockedRecordUi,
+  // Not sold yet (bidding and offers are closed): kept out of the dashboard until they are.
+  ui: { ...lockedRecordUi, isHidden: true },
   access: { operation: { query: canReadPrivateAuctions, create: () => false, update: () => false, delete: () => false } },
   fields: {
     auction: relationship({ ref: 'Auction.bids' }),
