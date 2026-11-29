@@ -154,8 +154,8 @@ export const DESKS: Record<DeskKind, Desk> = {
     ],
   },
   commerce: {
-    title: 'Listings & Offers',
-    attention: { queue: 'offers', statuses: ['open', 'countered'], label: 'open offers', tone: 'warn', clear: 'No open offers' },
+    title: 'Listings',
+    attention: { queue: 'listings', statuses: ['published'], label: 'published', tone: 'ok', clear: 'Nothing listed' },
     links: [{ label: 'Orders', href: '/dashboard/platform/orders' }],
     queues: [
       {
@@ -166,16 +166,6 @@ export const DESKS: Record<DeskKind, Desk> = {
           title: r.title, state: humanize(r.status), tone: toneOf(LISTING_STATUSES, r.status),
           meta: join(r.inventoryUnit?.sku, humanize(r.format)),
           trailing: r.priceMinor != null ? money(r.priceMinor, r.currencyCode) : 'Unpriced',
-        }),
-      },
-      {
-        key: 'offers', title: 'Offers', type: 'Offer', list: 'offers', path: 'offers',
-        statusField: 'status', statuses: OFFER_STATUSES,
-        fields: 'status currentAmountMinor currencyCode expiresAt listing { title }',
-        row: (r) => ({
-          title: r.listing?.title || 'Listing', state: humanize(r.status), tone: toneOf(OFFER_STATUSES, r.status),
-          meta: r.expiresAt ? `Expires ${dateTime(r.expiresAt)}` : undefined,
-          trailing: money(r.currentAmountMinor, r.currencyCode),
         }),
       },
     ],

@@ -234,19 +234,11 @@ export const platformNavItems: PlatformNavItem[] = [
 
   // Selling
   {
-    title: 'Listings & Offers',
+    title: 'Listings',
     href: '/platform/collectible-commerce',
     color: 'emerald',
-    description: 'Publish fixed-price listings and respond to offers.',
+    description: 'Publish, pause and end fixed-price listings.',
     icon: BadgeDollarSign,
-    group: 'selling'
-  },
-  {
-    title: 'Auctions',
-    href: '/platform/auctions',
-    color: 'rose',
-    description: 'Manage timed auctions, bids, and results.',
-    icon: Gavel,
     group: 'selling'
   },
 

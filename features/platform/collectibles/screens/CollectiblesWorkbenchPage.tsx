@@ -58,7 +58,6 @@ async function WorkbenchPage({ kind }: { kind: DeskKind }) {
 export const CatalogWorkbenchPage = () => <WorkbenchPage kind="catalog" />;
 export const InventoryWorkbenchPage = () => <WorkbenchPage kind="inventory" />;
 export const CommerceWorkbenchPage = () => <WorkbenchPage kind="commerce" />;
-export const AuctionsWorkbenchPage = () => <WorkbenchPage kind="auctions" />;
 export const ConsignmentWorkbenchPage = () => <WorkbenchPage kind="consignment" />;
 export const BuylistWorkbenchPage = () => <WorkbenchPage kind="buylist" />;
 export const EvidenceWorkbenchPage = () => <WorkbenchPage kind="evidence" />;
