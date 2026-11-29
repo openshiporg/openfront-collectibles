@@ -9,7 +9,7 @@ export const OrderMoneyAmount = list({
   ui: lockedRecordUi,
   access: {
     operation: {
-      query: permissions.canManageOrders,
+      query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
       create: () => false,
       update: () => false,
       delete: () => false,

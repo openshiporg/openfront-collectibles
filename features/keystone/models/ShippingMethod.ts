@@ -16,7 +16,7 @@ export const ShippingMethod = list<Lists.ShippingMethod.TypeInfo>({
   access: {
     operation: {
       // Cart and order reads use explicitly authorized custom projections.
-      query: permissions.canManageOrders,
+      query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
       create: () => false,
       update: () => false,
       delete: () => false,

@@ -80,7 +80,7 @@ export const OrderEvent = list({
   }, ...lockedRecordUi, itemView: { ...{}, ...lockedRecordUi.itemView } },
   access: {
     operation: {
-      query: permissions.canManageOrders,
+      query: ({ session }) => permissions.canReadOrders({ session }) || permissions.canManageOrders({ session }),
       create: () => false,
       update: () => false,
       delete: () => false,
