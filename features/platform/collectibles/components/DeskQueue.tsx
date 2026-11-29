@@ -47,7 +47,7 @@ export function DeskQueue({ queue }: { queue: QueueResult }) {
               queue.rows.map((row) => (
                 <BandRow
                   key={row.id}
-                  href={`${listHref}/${row.id}`}
+                  href={row.href ?? `${listHref}/${row.id}`}
                   title={row.title}
                   tone={row.tone}
                   state={row.state}

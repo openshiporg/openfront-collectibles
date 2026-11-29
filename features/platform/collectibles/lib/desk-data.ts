@@ -1,7 +1,8 @@
 import { keystoneClient } from '@/features/dashboard/lib/keystoneClient';
 import type { DotTone } from '@/features/platform/components/vault-ui';
 
-export type QueueRow = { id: string; title: string; state?: string; tone?: DotTone; meta?: string; trailing?: string };
+/** `href` sends the row to the page where staff act on it, when that is not the record's own list. */
+export type QueueRow = { id: string; title: string; state?: string; tone?: DotTone; meta?: string; trailing?: string; href?: string };
 
 export type QueueStatus = { value: string; label?: string; tone: DotTone };
 

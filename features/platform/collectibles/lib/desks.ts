@@ -26,6 +26,9 @@ function toneOf(statuses: Array<{ value: string; tone: DotTone }>, value: unknow
   return statuses.find((status) => status.value === value)?.tone ?? 'muted';
 }
 
+// A unit, a grade or a custody entry is worked on its item page (grade, move, list, hold).
+const itemHref = (r: any) => (r.specimen?.id ? `/dashboard/platform/items/${r.specimen.id}` : undefined);
+
 const join = (...parts: Array<unknown>) =>
   parts.filter((part) => typeof part === 'string' ? part.trim() : typeof part === 'number').join(' · ');
 
@@ -121,8 +124,9 @@ export const DESKS: Record<DeskKind, Desk> = {
       {
         key: 'units', title: 'Inventory', type: 'InventoryUnit', list: 'inventoryUnits', path: 'inventory-units',
         statusField: 'status', statuses: UNIT_STATUSES,
-        fields: 'sku status ownershipBasis acquiredAmountMinor currencyCode specimen { displayName } location { code }',
+        fields: 'sku status ownershipBasis acquiredAmountMinor currencyCode specimen { id displayName } location { code }',
         row: (r) => ({
+          href: itemHref(r),
           title: r.specimen?.displayName || r.sku, state: humanize(r.status), tone: toneOf(UNIT_STATUSES, r.status),
           meta: join(r.sku, humanize(r.ownershipBasis), r.location?.code),
           trailing: r.acquiredAmountMinor != null ? money(r.acquiredAmountMinor, r.currencyCode) : undefined,
@@ -142,8 +146,9 @@ export const DESKS: Record<DeskKind, Desk> = {
       {
         key: 'custody', title: 'Custody history', type: 'CustodyEvent', list: 'custodyEvents', path: 'custody-events',
         orderBy: 'occurredAt',
-        fields: 'type occurredAt specimen { displayName specimenCode } fromLocation { code } toLocation { code }',
+        fields: 'type occurredAt specimen { id displayName specimenCode } fromLocation { code } toLocation { code }',
         row: (r) => ({
+          href: itemHref(r),
           title: r.specimen?.displayName || r.specimen?.specimenCode || 'Item',
           state: humanize(r.type), tone: r.type === 'returned' ? 'warn' : 'muted',
           meta: join(r.fromLocation?.code && r.toLocation?.code ? `${r.fromLocation.code} to ${r.toLocation.code}` : r.toLocation?.code || r.fromLocation?.code),
@@ -248,8 +253,9 @@ export const DESKS: Record<DeskKind, Desk> = {
       {
         key: 'grades', title: 'Grades & certificates', type: 'GradeObservation', list: 'gradeObservations', path: 'grade-observations',
         statusField: 'verificationState', statuses: VERIFICATION_STATUSES, orderBy: 'observedAt',
-        fields: 'reportedGrade reportedLabel certificateReference verificationState publiclyVisible observedAt gradingCompany { code } specimen { displayName }',
+        fields: 'reportedGrade reportedLabel certificateReference verificationState publiclyVisible observedAt gradingCompany { code } specimen { id displayName }',
         row: (r) => ({
+          href: itemHref(r),
           title: r.specimen?.displayName || 'Item',
           state: VERIFICATION_STATUSES.find((x) => x.value === r.verificationState)?.label || humanize(r.verificationState),
           tone: toneOf(VERIFICATION_STATUSES, r.verificationState),
@@ -260,8 +266,9 @@ export const DESKS: Record<DeskKind, Desk> = {
       {
         key: 'provenance', title: 'Provenance', type: 'ProvenanceEvent', list: 'provenanceEvents', path: 'provenance-events',
         statusField: 'reviewState', statuses: PROVENANCE_STATUSES, orderBy: 'recordedAt',
-        fields: 'eventType summary confidence reviewState occurredAt specimen { displayName }',
+        fields: 'eventType summary confidence reviewState occurredAt specimen { id displayName }',
         row: (r) => ({
+          href: itemHref(r),
           title: r.specimen?.displayName || 'Item', state: humanize(r.reviewState), tone: toneOf(PROVENANCE_STATUSES, r.reviewState),
           meta: join(humanize(r.eventType), r.summary),
           trailing: r.occurredAt ? day(r.occurredAt) : humanize(r.confidence),
