@@ -92,7 +92,14 @@ export function ReceiveItemForm({
   }
 
   return (
-    <form action={submit} className="grid w-full max-w-3xl gap-8">
+    <form
+      onSubmit={(event) => {
+        // Keeps what was typed when the item is refused; a form action would reset every field.
+        event.preventDefault()
+        submit(new FormData(event.currentTarget))
+      }}
+      className="grid w-full max-w-3xl gap-8"
+    >
       <section>
         <SectionTitle meta={receivable.length}>Product variant</SectionTitle>
         <div className="grid gap-3">
