@@ -11,6 +11,9 @@ import { Button } from '@/components/ui/button'
 import { PageContainer } from '../../components/PageContainer'
 import { getAdminMetaAction, getListCounts } from '../../actions'
 import { cn } from '@/lib/utils'
+import { ShopOverview } from './ShopOverview'
+import { PLATFORM_PAGE_LIST } from '../../lib/sidebarAccess'
+import { keystoneClient } from '../../lib/keystoneClient'
 
 interface ListCardProps {
   list: any
@@ -105,12 +108,21 @@ export async function HomePage() {
     }
   }
 
+  // Platform pages this role cannot open (their backing list is hidden for it).
+  const hiddenListPaths = new Set<string>(lists.filter((list: any) => list.isHidden).map((list: any) => list.path))
+  const hiddenPaths = new Set<string>(
+    Object.entries(PLATFORM_PAGE_LIST)
+      .filter(([slug, listPath]) => hiddenListPaths.has(slug) || hiddenListPaths.has(listPath))
+      .map(([slug]) => `/dashboard/platform/${slug}`)
+  )
+  if (hiddenListPaths.has('orders')) hiddenPaths.add('/dashboard/platform/orders')
+  const store = await keystoneClient<{ stores: { name: string }[] }>(`query { stores(take: 1) { name } }`, {}, { cache: 'no-store' })
+  const storeName = store.success ? store.data.stores[0]?.name : undefined
+
   const header = (
     <div className="flex flex-col">
-      <h1 className="text-lg font-semibold md:text-2xl">Dashboard</h1>
-      {enhancedLists.length > 0 && (
-        <p className="text-muted-foreground">{enhancedLists.length} Models</p>
-      )}
+      <h1 className="text-lg font-semibold md:text-2xl">{storeName || 'Dashboard'}</h1>
+      <p className="text-muted-foreground">Shop overview</p>
     </div>
   )
 
@@ -128,10 +140,11 @@ export async function HomePage() {
 
   return (
     <PageContainer title="Dashboard" header={header} breadcrumbs={breadcrumbs}>
-      <div className="w-full max-w-4xl p-4 md:p-6 flex flex-col gap-4">
+      <div className="w-full max-w-4xl p-4 md:p-6 flex flex-col gap-8">
+        <ShopOverview hiddenPaths={hiddenPaths} />
         <div className="mb-4">
           <h2 className="tracking-wide uppercase font-medium mb-2 text-muted-foreground text-sm">
-            Data Models
+            All records · {enhancedLists.length}
           </h2>
           
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4">
