@@ -31,7 +31,7 @@ function ListCard({ list, count, hideCreate = false }: ListCardProps) {
     )}>
       <Link href={href}>
         <CardContent className="p-4">
-          <h3 className="text-sm font-semibold text-foreground">
+          <h3 className="pr-10 text-sm font-semibold text-foreground md:pr-8">
             {list.label}
           </h3>
           <p className="mt-1 min-h-4 text-xs text-muted-foreground">
@@ -48,12 +48,12 @@ function ListCard({ list, count, hideCreate = false }: ListCardProps) {
       {!hideCreate && !isSingleton && (
         <Link 
           href={`/dashboard/${list.path}/create`}
-          className="absolute top-3 right-3"
+          className="absolute top-1 right-1 md:top-3 md:right-3"
         >
           <Button
             variant="outline" 
             size="icon"
-            className="h-7 w-7"
+            className="size-11 md:h-7 md:w-7"
             title={`Add ${list.singular?.toLowerCase() || 'item'}`}
           >
             <PlusIcon className="h-4 w-4" />

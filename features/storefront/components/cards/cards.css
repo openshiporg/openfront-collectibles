@@ -227,7 +227,8 @@ button.tc-run-cell, a.tc-run-cell { min-width: 44px; height: 44px; }
 .tc-run-cell:active[data-live="true"] { transform: scale(0.95); }
 .tc-run-cell:focus-visible { outline: 2px solid var(--tc-accent); outline-offset: 2px; }
 @media (max-width: 767px) {
-  .tc-run-cell { min-width: 30px; height: 28px; }
+  /* Read-only cells stay compact on a phone; tappable ones keep their 44px target (rule above). */
+  span.tc-run-cell { min-width: 30px; height: 28px; }
 }
 
 /* ---- Buttons in the slice ----------------------------------------------------------- */
