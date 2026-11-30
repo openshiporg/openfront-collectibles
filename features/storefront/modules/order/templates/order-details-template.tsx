@@ -7,6 +7,7 @@ import Items from "@/features/storefront/modules/order/components/items"
 import OrderDetails from "@/features/storefront/modules/order/components/order-details"
 import OrderSummary from "@/features/storefront/modules/order/components/order-summary"
 import ShippingDetails from "@/features/storefront/modules/order/components/shipping-details"
+import PaymentDetails from "@/features/storefront/modules/order/components/payment-details"
 import FulfillmentCard from "@/features/storefront/modules/order/components/fulfillment-card"
 import OrderSection from "@/features/storefront/modules/order/components/section"
 import React from "react"
@@ -41,6 +42,7 @@ const OrderDetailsTemplate: React.FC<OrderDetailsTemplateProps> = ({
         <OrderSummary order={order} />
         <FulfillmentCard order={order} />
         <ShippingDetails order={order} />
+        <PaymentDetails order={order} />
         <Help />
       </div>
     </div>
