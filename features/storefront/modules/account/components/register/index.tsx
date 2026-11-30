@@ -1,6 +1,6 @@
 "use client"
 
-import { useActionState } from "react"
+import { useActionState, useState } from "react"
 // import Input from "@/features/storefront/modules/common/components/input" 
 import { LOGIN_VIEW } from "@/features/storefront/modules/account/templates/login-template" 
 import ErrorMessage from "@/features/storefront/modules/checkout/components/error-message" 
@@ -15,7 +15,13 @@ type Props = {
 }
 
 const Register = ({ setCurrentView }: Props) => {
-  const [message, formAction] = useActionState(signUp, null) 
+  // React resets a form after its action runs; keep what the customer typed so a refusal
+  // (email taken, bad phone) does not make them type it all again. The password is not kept.
+  const [typed, setTyped] = useState<Record<string, string>>({})
+  const [message, formAction] = useActionState(async (state: unknown, formData: FormData) => {
+    setTyped(Object.fromEntries(["first_name", "last_name", "email", "phone"].map((k) => [k, String(formData.get(k) ?? "")])))
+    return signUp(state, formData)
+  }, null)
 
   return (
     <div
@@ -32,6 +38,7 @@ const Register = ({ setCurrentView }: Props) => {
             <Input
               id="register-first_name"
               name="first_name"
+              defaultValue={typed.first_name}
               required
               autoComplete="given-name"
               data-testid="first-name-input"
@@ -43,6 +50,7 @@ const Register = ({ setCurrentView }: Props) => {
             <Input
               id="register-last_name"
               name="last_name"
+              defaultValue={typed.last_name}
               required
               autoComplete="family-name"
               data-testid="last-name-input"
@@ -54,6 +62,7 @@ const Register = ({ setCurrentView }: Props) => {
             <Input
               id="register-email"
               name="email"
+              defaultValue={typed.email}
               required
               type="email"
               autoComplete="email"
@@ -66,6 +75,7 @@ const Register = ({ setCurrentView }: Props) => {
             <Input
               id="register-phone"
               name="phone"
+              defaultValue={typed.phone}
               type="tel"
               autoComplete="tel"
               data-testid="phone-input"

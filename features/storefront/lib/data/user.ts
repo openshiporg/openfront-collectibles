@@ -293,7 +293,8 @@ export async function login(_currentState: any, formData: FormData) {
 
     // Check for authentication failure
     if (authenticateUserWithPassword.__typename === "UserAuthenticationWithPasswordFailure") {
-      return authenticateUserWithPassword.message;
+      // Keystone's message is "Authentication failed."; say what it means.
+      return "That email and password don't match. Try again or reset your password.";
     }
 
     // Only set auth token and cart if authentication was successful

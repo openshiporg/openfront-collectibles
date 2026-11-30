@@ -15,7 +15,12 @@ type Props = {
 }
 
 const Login = ({ setCurrentView }: Props) => {
-  const [message, formAction] = useActionState(login, null)
+  // React resets a form after its action runs; keep the email so a wrong password only needs the password again.
+  const [typedEmail, setTypedEmail] = useState("")
+  const [message, formAction] = useActionState(async (state: unknown, formData: FormData) => {
+    setTypedEmail(String(formData.get("email") ?? ""))
+    return login(state, formData)
+  }, null)
   const [isVisible, setIsVisible] = useState(false)
 
   const toggleVisibility = () => setIsVisible((prev) => !prev)
@@ -34,6 +39,7 @@ const Login = ({ setCurrentView }: Props) => {
               id="email"
               aria-label="Email"
               name="email"
+              defaultValue={typedEmail}
               type="email"
               title="Enter a valid email address."
               autoComplete="email"
