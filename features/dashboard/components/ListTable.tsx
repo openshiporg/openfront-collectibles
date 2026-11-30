@@ -13,6 +13,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useDashboard } from '../context/DashboardProvider';
 import { Pagination } from './Pagination';
 import { getFieldViews } from '../views/registry';
+import { getFieldTypeFromViewsIndex } from '../views/getFieldTypeFromViewsIndex';
 import { deleteManyItemsAction } from '../actions/item-actions';
 import { queryKeys } from '../lib/queryKeys';
 
@@ -139,8 +140,11 @@ export function ListTable({
     const field = list.fields[fieldKey];
     if (!field) return null;
 
-    // Handle ID field or first field - always linkable for text/string fields
-    if (fieldKey === 'id' || (isFirstField && (field.viewsIndex === 0 || field.viewsIndex === 1))) {
+    // The id, or a first column that is plain text, links to the record. Other first
+    // columns (a relationship, a select) render through their own Cell below.
+    let fieldType = '';
+    try { fieldType = field.viewsIndex !== undefined ? getFieldTypeFromViewsIndex(field.viewsIndex) : ''; } catch { fieldType = ''; }
+    if (fieldKey === 'id' || (isFirstField && fieldType === 'text')) {
       return (
         <Link 
           href={`${basePath}/${list.path}/${encodeURIComponent(item.id)}`}
@@ -220,10 +224,9 @@ export function ListTable({
 
   // Convert Set to Array for rendering
   // The record id is fetched for links but is not a column unless asked for
-  // (in the list's initial columns or the ?fields= URL); "View" opens the record.
-  const askedForId =
-    (list.initialColumns || []).includes('id') ||
-    (searchParams.get('fields') || '').split(',').includes('id');
+  // via the ?fields= URL; "View" opens the record. Keystone's default columns for
+  // lists without their own include id, so the list's columns don't count as asking.
+  const askedForId = (searchParams.get('fields') || '').split(',').includes('id');
   const fieldsWithoutId = Array.from(selectedFields).filter((f) => f !== 'id');
   const selectedFieldsArray = askedForId || fieldsWithoutId.length === 0 ? Array.from(selectedFields) : fieldsWithoutId;
 
