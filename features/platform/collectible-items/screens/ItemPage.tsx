@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import type { ReactNode } from 'react'
 import { PageContainer } from '../../../dashboard/components/PageContainer'
+import { getLinkAccess } from '../../../dashboard/lib/linkAccess'
 import { BandRow, Dot, ListBand, PageTitle, PillLink, SectionTitle, humanize, type DotTone } from '../../components/vault-ui'
 import { money, dateTime, day } from '../../collectibles/lib/format'
 import { getEvidenceOptions, getItem } from '../actions'
@@ -37,12 +38,12 @@ function Empty({ children }: { children: ReactNode }) {
 
 export async function ItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
-  const [response, options] = await Promise.all([getItem(id), getEvidenceOptions()])
+  const [response, options, canOpen] = await Promise.all([getItem(id), getEvidenceOptions(), getLinkAccess()])
   if (!response.success || !response.data) notFound()
 
   const breadcrumbs = [
     { type: 'link' as const, label: 'Dashboard', href: '/dashboard' },
-    { type: 'link' as const, label: 'Items', href: '/dashboard/platform/items' },
+    ...(canOpen('/dashboard/platform/items') ? [{ type: 'link' as const, label: 'Items', href: '/dashboard/platform/items' }] : []),
     { type: 'page' as const, label: response.success && response.data ? response.data.specimenCode : 'Item' },
   ]
 
@@ -61,6 +62,8 @@ export async function ItemPage({ params }: { params: Promise<{ id: string }> }) 
   }
 
   const item = response.data!
+  // Onboarding's starter slabs carry placeholder SAMPLE- certificate numbers; they are not real certs, so they are not shown.
+  const identifiers = (item.identifiers || []).filter((identifier: any) => !(identifier.type === 'certificate' && /^SAMPLE-/i.test(String(identifier.value ?? '').trim())))
   const catalog = item.catalogItem
   const unit = item.inventoryUnits?.[0]
   const product = unit?.commerceVariant?.product
@@ -109,8 +112,8 @@ export async function ItemPage({ params }: { params: Promise<{ id: string }> }) 
       }
       actions={
         <>
-          {product && <PillLink href={`/dashboard/platform/products/${product.id}`}>Product</PillLink>}
-          <PillLink href={`/dashboard/specimens/${item.id}`}>Edit fields</PillLink>
+          {product && canOpen(`/dashboard/platform/products/${product.id}`) && <PillLink href={`/dashboard/platform/products/${product.id}`}>Product</PillLink>}
+          {canOpen(`/dashboard/specimens/${item.id}`) && <PillLink href={`/dashboard/specimens/${item.id}`}>Edit fields</PillLink>}
         </>
       }
     />
@@ -176,9 +179,11 @@ export async function ItemPage({ params }: { params: Promise<{ id: string }> }) 
                 ))}
               </ListBand>
             )}
-            <div className="mt-2">
-              <PillLink href="/dashboard/platform/collectible-commerce">Manage listings</PillLink>
-            </div>
+            {canOpen('/dashboard/platform/collectible-commerce') && (
+              <div className="mt-2">
+                <PillLink href="/dashboard/platform/collectible-commerce">Manage listings</PillLink>
+              </div>
+            )}
           </section>
 
           <section>
@@ -218,9 +223,11 @@ export async function ItemPage({ params }: { params: Promise<{ id: string }> }) 
                     ['Status', humanize(catalog.status)],
                   ]}
                 />
-                <div className="mt-2">
-                  <PillLink href={`/dashboard/catalog-items/${catalog.id}`}>Open catalogue entry</PillLink>
-                </div>
+                {canOpen(`/dashboard/catalog-items/${catalog.id}`) && (
+                  <div className="mt-2">
+                    <PillLink href={`/dashboard/catalog-items/${catalog.id}`}>Open catalogue entry</PillLink>
+                  </div>
+                )}
               </>
             ) : (
               <Empty>No catalogue entry</Empty>
@@ -247,12 +254,12 @@ export async function ItemPage({ params }: { params: Promise<{ id: string }> }) 
           </section>
 
           <section>
-            <SectionTitle meta={(item.identifiers || []).length}>Identifiers</SectionTitle>
-            {(item.identifiers || []).length === 0 ? (
+            <SectionTitle meta={identifiers.length}>Identifiers</SectionTitle>
+            {identifiers.length === 0 ? (
               <Empty>No identifiers</Empty>
             ) : (
               <ListBand>
-                {item.identifiers.map((identifier: any) => (
+                {identifiers.map((identifier: any) => (
                   <BandRow
                     key={identifier.id}
                     title={<span className="font-mono">{identifier.value}</span>}
