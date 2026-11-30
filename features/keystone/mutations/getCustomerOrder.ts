@@ -99,6 +99,7 @@ const CUSTOMER_ORDER_DETAIL_QUERY = `
   payments {
     id
     amount
+    amountRefunded
     status
     data
     createdAt

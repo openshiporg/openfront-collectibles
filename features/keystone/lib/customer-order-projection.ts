@@ -119,6 +119,9 @@ function projectPayment(value: unknown): JsonRecord | null {
   if (status !== undefined) projected.status = status;
   if (createdAt !== undefined) projected.createdAt = createdAt;
   if (amount !== undefined) projected.amount = amount;
+  // Money returned to the customer on this payment, so the order page can say so.
+  const amountRefunded = nonNegativeInteger(value.amountRefunded);
+  if (amountRefunded !== undefined) projected.amountRefunded = amountRefunded;
   projected.data = projectPaymentData(value.data);
 
   if (isRecord(value.paymentCollection)) {

@@ -21,6 +21,19 @@ const PaymentDetails = ({ order }: { order: StoreOrder }) => {
     ))
   );
 
+  const format = (minor: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: String(currency).toUpperCase() }).format(minor / 100)
+  // Refunds go back to the original payment method; card refunds take a few business days to arrive.
+  const refunded = (order.payments || []).reduce((sum, p) => sum + (typeof p.amountRefunded === "number" ? p.amountRefunded : 0), 0)
+  const paid = (order.payments || []).reduce((sum, p) => sum + (p.status === "captured" && typeof p.amount === "number" ? p.amount : 0), 0)
+  const refundRow = refunded > 0 ? (
+    <div className="mt-5">
+      <Field label="Refunded">
+        <p className="cx-num">{format(refunded)}{paid > 0 && refunded >= paid ? " · full refund" : ""}</p>
+        <p className="mt-1 text-[13px] text-cx-ink-3">Back to the original payment method</p>
+      </Field>
+    </div>
+  ) : null
+
   if (!payment || !provider?.code) {
     if (!giftCardRows.length) return null;
     return (
@@ -28,6 +41,7 @@ const PaymentDetails = ({ order }: { order: StoreOrder }) => {
         <Field label="Method">
           <div className="space-y-1">{giftCardRows}</div>
         </Field>
+        {refundRow}
       </OrderSection>
     );
   }
@@ -65,6 +79,7 @@ const PaymentDetails = ({ order }: { order: StoreOrder }) => {
           </Field>
         )}
       </div>
+      {refundRow}
     </OrderSection>
   );
 };
