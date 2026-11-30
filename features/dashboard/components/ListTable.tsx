@@ -219,7 +219,13 @@ export function ListTable({
   };
 
   // Convert Set to Array for rendering
-  const selectedFieldsArray = Array.from(selectedFields);
+  // The record id is fetched for links but is not a column unless asked for
+  // (in the list's initial columns or the ?fields= URL); "View" opens the record.
+  const askedForId =
+    (list.initialColumns || []).includes('id') ||
+    (searchParams.get('fields') || '').split(',').includes('id');
+  const fieldsWithoutId = Array.from(selectedFields).filter((f) => f !== 'id');
+  const selectedFieldsArray = askedForId || fieldsWithoutId.length === 0 ? Array.from(selectedFields) : fieldsWithoutId;
 
   return (
     <div className="relative">
