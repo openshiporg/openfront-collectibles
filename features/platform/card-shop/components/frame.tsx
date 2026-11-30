@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { PageContainer } from '@/features/dashboard/components/PageContainer';
 import { PageTitle } from '@/features/platform/components/vault-ui';
+import { getLinkAccess } from '@/features/dashboard/lib/linkAccess';
 
 /** Card-shop desk frame: the shared page container, a title line, and a `tc` scope for the card slice. */
 export function DeskFrame({
@@ -36,7 +37,10 @@ export function DeskFrame({
 }
 
 /** Square, quiet secondary link for desk headers. */
-export function DeskLink({ href, children }: { href: string; children: ReactNode }) {
+/** A desk header button; left out when the signed-in role cannot open where it goes. */
+export async function DeskLink({ href, children }: { href: string; children: ReactNode }) {
+  const canOpen = await getLinkAccess();
+  if (!canOpen(href)) return null;
   return (
     <Link href={href} className="inline-flex min-h-9 items-center border border-border px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-muted max-sm:min-h-10">
       {children}

@@ -4,10 +4,11 @@ import { ManagedListings } from '../components/ManagedListings';
 import { DeskQueue } from '../components/DeskQueue';
 import { loadQueue } from '../lib/desk-data';
 import { DESKS, type DeskKind } from '../lib/desks';
+import { getLinkAccess } from '@/features/dashboard/lib/linkAccess';
 
 async function WorkbenchPage({ kind }: { kind: DeskKind }) {
   const desk = DESKS[kind];
-  const queues = await Promise.all(desk.queues.map(loadQueue));
+  const [queues, canOpen] = await Promise.all([Promise.all(desk.queues.map(loadQueue)), getLinkAccess()]);
 
   let state: string | undefined;
   let tone = desk.attention?.tone;
@@ -37,16 +38,16 @@ async function WorkbenchPage({ kind }: { kind: DeskKind }) {
           title={desk.title}
           state={state}
           tone={tone}
-          actions={desk.links?.map((link) => (
+          actions={desk.links?.filter((link) => canOpen(link.href)).map((link) => (
             <PillLink key={link.href} href={link.href}>{link.label}</PillLink>
           ))}
         />
-        {lead && <DeskQueue queue={lead} />}
+        {lead && <DeskQueue queue={lead} canOpen={canOpen} />}
         {kind === 'commerce' && <ManagedListings />}
         {rest.length > 0 && (
           <div className="grid gap-8 lg:grid-cols-2">
             {rest.map((queue) => (
-              <DeskQueue key={queue.key} queue={queue} />
+              <DeskQueue key={queue.key} queue={queue} canOpen={canOpen} />
             ))}
           </div>
         )}
@@ -66,11 +67,11 @@ export const CollectorsWorkbenchPage = () => <WorkbenchPage kind="customers" />;
 
 /** A desk's queues without the page frame, for embedding under another desk. */
 export async function DeskQueues({ kind }: { kind: DeskKind }) {
-  const queues = await Promise.all(DESKS[kind].queues.map(loadQueue));
+  const [queues, canOpen] = await Promise.all([Promise.all(DESKS[kind].queues.map(loadQueue)), getLinkAccess()]);
   return (
     <div className="grid gap-8 lg:grid-cols-2">
       {queues.map((queue) => (
-        <DeskQueue key={queue.key} queue={queue} />
+        <DeskQueue key={queue.key} queue={queue} canOpen={canOpen} />
       ))}
     </div>
   );

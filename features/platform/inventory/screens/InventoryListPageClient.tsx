@@ -30,6 +30,7 @@ interface InventoryListPageClientProps {
   initialData: { items: InventoryVariant[]; count: number };
   initialError: string | null;
   initialSearchParams: { page: number; pageSize: number; search: string };
+  showSerialized?: boolean;
 }
 
 function EmptyInventory({ onReset }: { onReset?: () => void }) {
@@ -47,6 +48,7 @@ export function InventoryListPageClient({
   initialData,
   initialError,
   initialSearchParams,
+  showSerialized = true,
 }: InventoryListPageClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams() ?? new URLSearchParams();
@@ -98,7 +100,7 @@ export function InventoryListPageClient({
     <PageTitle
       title="Inventory"
       meta={<span className="font-mono tabular-nums">{plural(data.count, 'variant')}</span>}
-      actions={<PillLink href="/dashboard/platform/collectible-inventory">Serialized items</PillLink>}
+      actions={showSerialized ? <PillLink href="/dashboard/platform/collectible-inventory">Serialized items</PillLink> : undefined}
     />
   );
   const isFiltered = Boolean(searchString || Object.keys(currentSearchParams).some(key => key !== 'page' && key !== 'pageSize' && key !== 'sortBy'));

@@ -1,4 +1,5 @@
 import { getInventory } from '../actions';
+import { getLinkAccess } from '@/features/dashboard/lib/linkAccess';
 import { getAdminMetaAction } from '@/features/dashboard/actions/getAdminMetaAction';
 
 interface PageProps {
@@ -42,7 +43,7 @@ export default async function InventoryListPage({ searchParams }: PageProps) {
 
   // The filter bar renders fields through their admin views, so use the real admin
   // meta for these columns when it is available (it carries each field's viewsIndex).
-  const meta = await getAdminMetaAction('ProductVariant');
+  const [meta, canOpen] = await Promise.all([getAdminMetaAction('ProductVariant'), getLinkAccess()]);
   const metaFields = meta.success ? meta.data?.list?.fields : null;
   const fieldKeys = Object.keys(list.fields);
   const pageList = metaFields && fieldKeys.every((key) => metaFields[key])
@@ -56,6 +57,7 @@ export default async function InventoryListPage({ searchParams }: PageProps) {
       initialData={initialData}
       initialError={dataResult.success ? null : dataResult.error || 'Unable to load inventory.'}
       initialSearchParams={{ page: currentPage, pageSize, search }}
+      showSerialized={canOpen('/dashboard/platform/collectible-inventory')}
     />
   );
 }
