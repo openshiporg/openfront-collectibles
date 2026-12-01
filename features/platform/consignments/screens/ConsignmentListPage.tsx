@@ -80,7 +80,7 @@ export async function ConsignmentListPage({ searchParams }: PageProps) {
                 tone={INTAKE_TONES[intake.status]}
                 state={humanize(intake.status)}
                 meta={[
-                  intake.consignor?.displayName || 'No consignor',
+                  intake.consignor?.displayName || intake.consignorName || 'No consignor',
                   `${intake.itemsCount ?? 0} ${intake.itemsCount === 1 ? 'item' : 'items'}`,
                   intake.agreement ? `Agreement ${humanize(intake.agreement.status).toLowerCase()}` : 'No agreement',
                 ].join(' · ')}

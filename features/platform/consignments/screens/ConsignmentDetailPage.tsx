@@ -53,7 +53,7 @@ export async function ConsignmentDetailPage({ params }: { params: Promise<{ id: 
           title={intake.reference}
           tone={INTAKE_TONES[intake.status]}
           state={humanize(intake.status)}
-          meta={intake.consignor ? `Consignor ${intake.consignor.displayName}` : 'No consignor'}
+          meta={intake.consignor?.displayName || intake.consignorName ? `Consignor ${intake.consignor?.displayName || intake.consignorName}` : 'No consignor'}
           actions={<IntakeMoves id={intake.id} status={intake.status} />}
         />
 

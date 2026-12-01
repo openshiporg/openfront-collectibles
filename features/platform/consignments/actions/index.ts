@@ -8,14 +8,14 @@ import { AGREEMENT_TRANSITIONS, INTAKE_STATUSES, INTAKE_TRANSITIONS, ITEM_TRANSI
 type Result<T = unknown> = { success: true; data: T } | { success: false; error: string };
 
 const LIST_SELECTION = `
-  id reference status receivedAt createdAt
+  id reference status receivedAt createdAt consignorName
   consignor { id displayName }
   itemsCount
   agreement { id status }
 `;
 
 const DETAIL_SELECTION = `
-  id reference status submittedDescription receivedAt createdAt updatedAt
+  id reference status submittedDescription receivedAt createdAt updatedAt consignorName
   consignor { id displayName status }
   items {
     id status reserveAmountMinor agreedPriceMinor currencyCode notes createdAt

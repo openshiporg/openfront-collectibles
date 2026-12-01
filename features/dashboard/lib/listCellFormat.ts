@@ -25,8 +25,42 @@ const COLUMNS: Record<string, Record<string, Kind>> = {
   PricingRule: { percentBasisPoints: 'basisPoints' },
 };
 
+// Collectibles money fields all end in "Minor"; rates in "BasisPoints".
+const CENTS_FIELDS: Record<string, string[]> = {
+  AccountLineItem: ['amount'],
+  Account: ['totalAmount', 'paidAmount', 'availableCredit', 'creditLimit'],
+  Invoice: ['totalAmount', 'paidAmount'],
+  BusinessAccountRequest: ['requestedCreditLimit', 'approvedCreditLimit'],
+  PaymentSession: ['amount'],
+  ShippingOption: ['amount'],
+};
+
 export function cellFormatKind(listKey: string, fieldKey: string): Kind | undefined {
-  return COLUMNS[listKey]?.[fieldKey];
+  const listed = COLUMNS[listKey]?.[fieldKey];
+  if (listed) return listed;
+  if (/BasisPoints$/.test(fieldKey)) return 'basisPoints';
+  if (/Minor$/.test(fieldKey)) return 'money';
+  if (CENTS_FIELDS[listKey]?.includes(fieldKey)) return 'money';
+  return undefined;
+}
+
+/** For record forms: an integer field shown and typed as money or a percent. */
+export function integerDisplayKind(listKey: string, fieldKey: string): 'money' | 'basisPoints' | undefined {
+  const kind = cellFormatKind(listKey, fieldKey);
+  return kind === 'money' || kind === 'basisPoints' ? kind : undefined;
+}
+
+/** Field label without storage words: "Price (minor units)" → "Price", "Percent Basis Points" → "Percent". */
+export function fieldLabelFor(listKey: string, fieldKey: string, label: string): string {
+  const kind = integerDisplayKind(listKey, fieldKey);
+  if (!kind) return label;
+  const cleaned = label
+    .replace(/\s*\((minor units|in cents)\)\s*$/i, '')
+    .replace(/\s+Minor$/i, '')
+    .replace(/\s+Basis Points$/i, '')
+    .trim();
+  if (!cleaned) return label;
+  return kind === 'basisPoints' && !/percent|%/i.test(cleaned) ? `${cleaned} (%)` : cleaned;
 }
 
 /** Extra fields to fetch so money can show in the row's own currency. */
@@ -38,10 +72,7 @@ export function currencyFieldsFor(listKey: string, fieldKeys: string[], listFiel
 
 /** "Price (minor units)" → "Price", "Market Minor" → "Market", "Percent Basis Points" → "Percent". */
 export function cellHeaderLabel(listKey: string, fieldKey: string, label: string): string {
-  const kind = cellFormatKind(listKey, fieldKey);
-  if (kind === 'money') return label.replace(/\s*\(minor units\)\s*$/i, '').replace(/\s+Minor$/i, '') || label;
-  if (kind === 'basisPoints') return label.replace(/\s+Basis Points$/i, '') || label;
-  return label;
+  return fieldLabelFor(listKey, fieldKey, label);
 }
 
 function money(value: number, currency: string): string {
@@ -75,4 +106,30 @@ export function formatCell(listKey: string, fieldKey: string, item: Record<strin
     return typeof name === 'string' && name.trim() ? name : undefined;
   }
   return undefined;
+}
+
+/** Help text written for the stored form ("minor units", "10000 is 100%") is replaced. */
+export function fieldDescriptionFor(listKey: string, fieldKey: string, description?: string | null): string | undefined {
+  const kind = integerDisplayKind(listKey, fieldKey);
+  if (!description) return description ?? undefined;
+  if (!kind) return description;
+  if (/minor units|in cents|basis points|\b10000\b/i.test(description)) {
+    if (/floor/i.test(description)) return 'Lowest price this rule will set';
+    if (/basis price/i.test(description)) return '100% is the basis price';
+    return undefined;
+  }
+  return description;
+}
+
+/** Stored integer → what a person types and reads (cents → dollars, basis points → percent). */
+export function toDisplayNumber(stored: number | null | undefined): string {
+  if (stored === null || stored === undefined) return '';
+  return String(Number((stored / 100).toFixed(2)));
+}
+
+/** What a person typed → stored integer. */
+export function fromDisplayNumber(typed: string): number | null {
+  if (typed.trim() === '') return null;
+  const n = Number(typed);
+  return Number.isFinite(n) ? Math.round(n * 100) : null;
 }

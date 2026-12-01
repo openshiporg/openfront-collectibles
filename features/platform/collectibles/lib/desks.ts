@@ -181,9 +181,9 @@ export const DESKS: Record<DeskKind, Desk> = {
       {
         key: 'intakes', title: 'Intake', type: 'ConsignmentIntake', list: 'consignmentIntakes', path: 'consignment-intakes', platformPath: '/dashboard/platform/consignments',
         statusField: 'status', statuses: INTAKE_STATUSES,
-        fields: 'reference status receivedAt itemsCount consignor { displayName }',
+        fields: 'reference status receivedAt itemsCount consignorName',
         row: (r) => ({
-          title: r.consignor?.displayName || r.reference, state: humanize(r.status), tone: toneOf(INTAKE_STATUSES, r.status),
+          title: r.consignorName || r.reference, state: humanize(r.status), tone: toneOf(INTAKE_STATUSES, r.status),
           meta: join(r.reference, r.receivedAt ? `Received ${day(r.receivedAt)}` : null),
           trailing: `${r.itemsCount ?? 0} items`,
         }),
@@ -191,9 +191,9 @@ export const DESKS: Record<DeskKind, Desk> = {
       {
         key: 'agreements', title: 'Agreements', type: 'ConsignmentAgreement', list: 'consignmentAgreements', path: 'consignment-agreements',
         statusField: 'status', statuses: AGREEMENT_STATUSES,
-        fields: 'version status commissionBasisPoints fixedFeeMinor currencyCode consignor { displayName } intake { reference }',
+        fields: 'version status commissionBasisPoints fixedFeeMinor currencyCode consignorName intake { reference }',
         row: (r) => ({
-          title: r.consignor?.displayName || r.intake?.reference || 'Agreement', state: humanize(r.status),
+          title: r.consignorName || r.intake?.reference || 'Agreement', state: humanize(r.status),
           tone: toneOf(AGREEMENT_STATUSES, r.status),
           meta: join(r.intake?.reference, `v${r.version}`),
           trailing: typeof r.commissionBasisPoints === 'number' ? `${(r.commissionBasisPoints / 100).toFixed(2)}%` : undefined,
@@ -202,9 +202,9 @@ export const DESKS: Record<DeskKind, Desk> = {
       {
         key: 'settlements', title: 'Settlements', type: 'ConsignmentSettlement', list: 'consignmentSettlements', path: 'consignment-settlements',
         statusField: 'status', statuses: SETTLEMENT_STATUSES,
-        fields: 'reference status payableAmountMinor currencyCode consignor { displayName }',
+        fields: 'reference status payableAmountMinor currencyCode consignorName',
         row: (r) => ({
-          title: r.consignor?.displayName || r.reference, state: humanize(r.status), tone: toneOf(SETTLEMENT_STATUSES, r.status),
+          title: r.consignorName || r.reference, state: humanize(r.status), tone: toneOf(SETTLEMENT_STATUSES, r.status),
           meta: r.reference, trailing: money(r.payableAmountMinor, r.currencyCode),
         }),
       },

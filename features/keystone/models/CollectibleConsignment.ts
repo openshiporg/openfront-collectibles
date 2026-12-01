@@ -12,10 +12,25 @@ import { CARD_CONDITIONS, CARD_FINISHES, options } from '../lib/pokemon/card-enu
 const canRead = ({ session }: any) => permissions.canReadCollectibles({ session }) || permissions.canManageConsignments({ session });
 const canManage = permissions.canManageConsignments;
 const managedAccess = { operation: { query: canRead, create: canManage, update: canManage, delete: canManage } };
+// The consignor's display name for staff who may read the consignment but not seller
+// profiles (contact and payout details stay behind canManageCustomers).
+const consignorName = () =>
+  virtual({
+    field: graphql.field({
+      type: graphql.String,
+      async resolve(item: any, _args, context) {
+        if (!item.consignorId) return null;
+        const seller = await context.sudo().db.SellerProfile.findOne({ where: { id: item.consignorId } });
+        return seller?.displayName ?? null;
+      },
+    }),
+    label: 'Consignor',
+    ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'read' } },
+  });
 const lockedAccess = { operation: { query: canRead, create: () => false, update: () => false, delete: () => false } };
 
 export const ConsignmentIntake = list({
-  ui: { labelField: 'reference' },
+  ui: { labelField: 'reference', listView: { initialColumns: ['reference', 'consignorName', 'status', 'receivedAt'] } },
   access: managedAccess,
   hooks: {
     validateInput(args: any) {
@@ -25,6 +40,7 @@ export const ConsignmentIntake = list({
   fields: {
     store: relationship({ ref: 'Store' }),
     consignor: relationship({ ref: 'SellerProfile' }),
+    consignorName: consignorName(),
     reference: text({ validation: { isRequired: true }, isIndexed: 'unique' }),
     status: select({ type: 'string', options: ['submitted', 'received', 'inspecting', 'offered', 'accepted', 'declined', 'returned'], defaultValue: 'submitted' }),
     submittedDescription: text({ ui: { displayMode: 'textarea' } }),
@@ -38,6 +54,7 @@ export const ConsignmentIntake = list({
 });
 
 export const ConsignmentAgreement = list({
+  ui: { listView: { initialColumns: ['intake', 'consignorName', 'status', 'version'] } },
   access: managedAccess,
   hooks: {
     validateInput(args: any) {
@@ -47,6 +64,7 @@ export const ConsignmentAgreement = list({
   fields: {
     intake: relationship({ ref: 'ConsignmentIntake.agreement' }),
     consignor: relationship({ ref: 'SellerProfile' }),
+    consignorName: consignorName(),
     version: integer({ validation: { isRequired: true, min: 1 } }),
     status: select({ type: 'string', options: ['draft', 'sent', 'accepted', 'expired', 'terminated'], defaultValue: 'draft' }),
     commissionBasisPoints: integer({ validation: { isRequired: true, min: 0, max: 10000 } }),
@@ -87,11 +105,12 @@ export const ConsignmentItem = list({
 });
 
 export const ConsignmentSettlement = list({
-  ui: { ...lockedRecordUi, labelField: 'reference' },
+  ui: { ...lockedRecordUi, labelField: 'reference', listView: { initialColumns: ['reference', 'consignorName', 'status', 'payableAmountMinor'] } },
   access: lockedAccess,
   fields: {
     store: relationship({ ref: 'Store' }),
     consignor: relationship({ ref: 'SellerProfile' }),
+    consignorName: consignorName(),
     reference: text({ validation: { isRequired: true }, isIndexed: 'unique' }),
     status: select({ type: 'string', options: ['pending', 'on_hold', 'approved', 'paid', 'failed', 'reversed'], defaultValue: 'pending' }),
     currencyCode: text({ validation: { isRequired: true, match: { regex: /^[A-Z]{3}$/ } } }),

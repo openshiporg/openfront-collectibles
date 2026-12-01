@@ -12,6 +12,7 @@ import { FieldLabel } from '@/components/ui/field-label'
 import { FieldDescription } from '@/components/ui/field-description'
 import { Info } from 'lucide-react'
 import { entriesTyped } from '../../lib/entriesTyped'
+import { integerDisplayKind, fieldLabelFor, fieldDescriptionFor, toDisplayNumber, fromDisplayNumber, formatCell } from '../../lib/listCellFormat'
 import type {
   FieldController,
   FieldControllerConfig,
@@ -35,6 +36,7 @@ interface IntegerFieldProps {
     description?: string
     validation: Validation
     hasAutoIncrementDefault: boolean
+    listKey?: string
   }
   value: Value
   onChange?: (value: Value) => void
@@ -79,6 +81,9 @@ export function Field({
 }: IntegerFieldProps) {
   const [isDirty, setDirty] = useState(false)
   const isReadOnly = !onChange || field.hasAutoIncrementDefault
+  // Money kept in cents reads and types as dollars; basis points as a percent.
+  const displayKind = field.listKey ? integerDisplayKind(field.listKey, field.path) : undefined
+  const [draft, setDraft] = useState<string | null>(null)
 
   if (field.hasAutoIncrementDefault && value.kind === 'create') {
     return (
@@ -113,7 +118,56 @@ export function Field({
     )
   }
 
-  const errorMessage = (forceValidation || isDirty) && validate(value)
+  const rawError = (forceValidation || isDirty) && validate(value)
+  // Say limits in the units the person typed in.
+  const errorMessage =
+    rawError && displayKind
+      ? rawError
+          .replace(field.label, fieldLabelFor(field.listKey!, field.path, field.label))
+          .replace(/(-?\d+)$/, (n) => (displayKind === 'money' ? `$${toDisplayNumber(Number(n))}` : `${toDisplayNumber(Number(n))}%`))
+          .replace('is not a valid integer', displayKind === 'money' ? 'needs at most 2 decimal places' : 'needs at most 2 decimal places')
+      : rawError
+
+  if (displayKind) {
+    const label = fieldLabelFor(field.listKey!, field.path, field.label)
+    const description = fieldDescriptionFor(field.listKey!, field.path, field.description)
+    const shown = draft ?? toDisplayNumber(value.value)
+    return (
+      <FieldContainer>
+        <FieldLabel htmlFor={`field-${field.path}`}>{label}</FieldLabel>
+        {description && <FieldDescription>{description}</FieldDescription>}
+        <div className="relative">
+          {displayKind === 'money' && (
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-muted-foreground">$</span>
+          )}
+          <Input
+            id={`field-${field.path}`}
+            type="text"
+            inputMode="decimal"
+            autoFocus={autoFocus}
+            readOnly={isReadOnly}
+            required={isRequired}
+            onBlur={() => { setDirty(true); setDraft(null) }}
+            onChange={(e) => {
+              if (!onChange) return
+              const typed = e.target.value
+              if (typed !== '' && !/^-?\d*(\.\d{0,2})?$/.test(typed)) return
+              setDraft(typed)
+              onChange({ ...value, value: fromDisplayNumber(typed) })
+            }}
+            value={shown}
+            className={[displayKind === 'money' ? 'pl-7' : 'pr-8', errorMessage ? 'border-red-500 shadow-xs' : 'shadow-xs'].join(' ')}
+          />
+          {displayKind === 'basisPoints' && (
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-sm text-muted-foreground">%</span>
+          )}
+        </div>
+        {errorMessage && (
+          <p className="text-sm text-red-600" role="alert">{errorMessage}</p>
+        )}
+      </FieldContainer>
+    )
+  }
 
   return (
     <FieldContainer>
@@ -157,9 +211,9 @@ export function CardValue({ item, field }: CellProps) {
   const value = item[field.path]
   return (
     <div>
-      <div className="text-sm font-medium">{field.label}</div>
+      <div className="text-sm font-medium">{field.listKey ? fieldLabelFor(field.listKey, field.path, field.label) : field.label}</div>
       <div className="text-sm text-muted-foreground font-mono">
-        {value !== null && value !== undefined ? value.toString() : '—'}
+        {value !== null && value !== undefined ? ((field.listKey && formatCell(field.listKey, field.path, item)) || value.toString()) : '—'}
       </div>
     </div>
   )
@@ -173,6 +227,7 @@ export function controller(
 ): FieldController<Value> & {
   validation: Validation
   hasAutoIncrementDefault: boolean
+  listKey: string
 } {
   const validate = (value: Value, opts: { isRequired: boolean }) => {
     return validate_(
@@ -198,6 +253,7 @@ export function controller(
     deserialize: data => ({ kind: 'update', value: data[config.path], initial: data[config.path] }),
     serialize: value => ({ [config.path]: value.value }),
     hasAutoIncrementDefault: config.fieldMeta?.defaultValue === 'autoincrement',
+    listKey: config.listKey,
     validate: (value, opts) => validate(value, opts) === undefined,
     filter: {
       Filter: ({ value, onChange, type, autoFocus }: any) => {

@@ -42,7 +42,7 @@ export async function AccountTradeInsPage() {
         title="Sold to us"
         meta={tradeIns.length}
         actions={
-          <LocalizedClientLink href="/trade-in" className="cx-btn !min-h-10 !text-[14px]">
+          <LocalizedClientLink href="/trade-in" className="cx-btn !min-h-11 !text-[14px] md:!min-h-10">
             New trade-in
           </LocalizedClientLink>
         }
