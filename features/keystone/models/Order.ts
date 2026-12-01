@@ -30,7 +30,7 @@ const formatCurrency = (amount: number, currencyCode: string) => {
 };
 
 export const Order = list<Lists.Order.TypeInfo>({
-  ui: lockedRecordUi,
+  ui: { ...lockedRecordUi, labelField: 'displayId' },
   access: {
     operation: {
       // "Can read orders" reads orders; writes stay closed here.

@@ -1,19 +1,20 @@
 import { lockedRecordUi } from './lifecycle-ui';
 
-import { list } from "@keystone-6/core";
+import { graphql, list } from "@keystone-6/core";
 import {
   checkbox,
   json,
   text,
   timestamp,
   relationship,
+  virtual,
 } from "@keystone-6/core/fields";
 import { permissions } from "../access";
 import { requiredRelationship } from './required-relationship';
 import { trackingFields } from "./trackingFields";
 
 export const Fulfillment = list({
-  ui: lockedRecordUi,
+  ui: { ...lockedRecordUi, labelField: 'label' },
   access: {
     operation: {
       query: ({ session }) =>
@@ -66,6 +67,21 @@ export const Fulfillment = list({
     shippingLabels: relationship({
       ref: "ShippingLabel.fulfillment",
       many: true,
+    }),
+
+    // How a fulfillment reads where another record points at it.
+    label: virtual({
+      field: graphql.field({
+        type: graphql.String,
+        async resolve(item: any, _args, context) {
+          const order = item.orderId
+            ? await context.sudo().db.Order.findOne({ where: { id: item.orderId } })
+            : null;
+          const state = item.canceledAt ? 'canceled' : item.shippedAt ? `shipped ${new Date(item.shippedAt).toISOString().slice(0, 10)}` : 'not shipped';
+          return order?.displayId ? `Order #${order.displayId} · ${state}` : `Fulfillment · ${state}`;
+        },
+      }),
+      ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } },
     }),
 
     ...trackingFields,

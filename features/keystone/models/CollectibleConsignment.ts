@@ -15,6 +15,7 @@ const managedAccess = { operation: { query: canRead, create: canManage, update: 
 const lockedAccess = { operation: { query: canRead, create: () => false, update: () => false, delete: () => false } };
 
 export const ConsignmentIntake = list({
+  ui: { labelField: 'reference' },
   access: managedAccess,
   hooks: {
     validateInput(args: any) {
@@ -86,7 +87,7 @@ export const ConsignmentItem = list({
 });
 
 export const ConsignmentSettlement = list({
-  ui: lockedRecordUi,
+  ui: { ...lockedRecordUi, labelField: 'reference' },
   access: lockedAccess,
   fields: {
     store: relationship({ ref: 'Store' }),
@@ -163,6 +164,7 @@ export const BuylistEntry = list({
 });
 
 export const TradeInSubmission = list({
+  ui: { labelField: 'reference' },
   access: managedAccess,
   hooks: {
     async validateInput(args: any) {

@@ -7986,6 +7986,7 @@ type Fulfillment {
   fulfillmentItemsCount(where: FulfillmentItemWhereInput! = {}): Int
   shippingLabels(where: ShippingLabelWhereInput! = {}, orderBy: [ShippingLabelOrderByInput!]! = [], take: Int, skip: Int! = 0, cursor: ShippingLabelWhereUniqueInput): [ShippingLabel!]
   shippingLabelsCount(where: ShippingLabelWhereInput! = {}): Int
+  label: String
   createdAt: DateTime
   updatedAt: DateTime
 }

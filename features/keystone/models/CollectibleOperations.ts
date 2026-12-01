@@ -77,6 +77,7 @@ export const CollectorProfile = list({
 });
 
 export const SellerProfile = list({
+  ui: { labelField: 'displayName' },
   hooks: {
     validateInput(args: any) {
       validateStatusWrite(LIFECYCLES.seller, args);
