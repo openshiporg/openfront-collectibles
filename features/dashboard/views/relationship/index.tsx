@@ -86,7 +86,8 @@ export const Cell = ({ field, item }: { field: any; item: any }) => {
         <Fragment key={item.id}>
           {!!index ? ", " : ""}
           <Link href={`${basePath}/${list?.path || ''}/${item.id}`}>
-            {item.label || item.id}
+            {/* A related list without a name field labels by id; show what it is instead. */}
+            {item.label && item.label !== item.id ? item.label : (list?.singular || 'Record')}
           </Link>
         </Fragment>
       ))}

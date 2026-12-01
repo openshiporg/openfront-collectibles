@@ -150,7 +150,7 @@ export function ListTable({
           href={`${basePath}/${list.path}/${encodeURIComponent(item.id)}`}
           className="font-medium text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 hover:underline"
         >
-          {item[fieldKey]?.toString() || item.id}
+          {fieldKey === 'id' ? item.id : (item[fieldKey]?.toString() || `Untitled ${String(list.singular || 'record').toLowerCase()}`)}
         </Link>
       );
     }
