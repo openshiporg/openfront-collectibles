@@ -48,7 +48,8 @@ export const Listing = list({
           }
         },
       }),
-      ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'read' } },
+      // The Price field above already reads in dollars on the record page.
+      ui: { createView: { fieldMode: 'hidden' }, itemView: { fieldMode: 'hidden' }, listView: { fieldMode: 'hidden' } },
     }),
     compareAtMinor: integer({ validation: { min: 0 }, label: 'Compare-at price (minor units)' }),
     currencyCode: text({ validation: { isRequired: true, match: { regex: /^[A-Z]{3}$/ } }, defaultValue: 'USD' }),
