@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/ui/empty-state'
 import { Button } from '@/components/ui/button'
 import { PageContainer } from '../../components/PageContainer'
 import { FilterBar } from '../../components/FilterBar'
+import { currencyFieldsFor } from '../../lib/listCellFormat'
 import { ListTable } from '../../components/ListTable'
 import { useDashboard } from '../../context/DashboardProvider'
 import { useSelectedFields } from '../../hooks/useSelectedFields'
@@ -139,7 +140,7 @@ export function ListPageClient({
       }
     }
 
-    return [...new Set(fields)]
+    return [...new Set([...fields, ...currencyFieldsFor(list.key, fields, list.fields || {})])]
   }, [currentSearchParams.fields, list.fields, list.initialColumns])
 
   // Use React Query hook with server-side initial data

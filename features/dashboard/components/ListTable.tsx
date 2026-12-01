@@ -14,6 +14,7 @@ import { useDashboard } from '../context/DashboardProvider';
 import { Pagination } from './Pagination';
 import { getFieldViews } from '../views/registry';
 import { getFieldTypeFromViewsIndex } from '../views/getFieldTypeFromViewsIndex';
+import { cellHeaderLabel, formatCell } from '../lib/listCellFormat';
 import { deleteManyItemsAction } from '../actions/item-actions';
 import { queryKeys } from '../lib/queryKeys';
 
@@ -155,6 +156,12 @@ export function ListTable({
       );
     }
 
+    // Money in minor units, basis points and named JSON read as people expect.
+    const formatted = formatCell(list.key, fieldKey, item);
+    if (formatted !== undefined) {
+      return <span className="text-sm tabular-nums">{formatted}</span>;
+    }
+
     // Get the appropriate Cell component and render it
     if (field.viewsIndex !== undefined) {
       try {
@@ -292,7 +299,7 @@ export function ListTable({
                             : "cursor-default"
                         )}
                       >
-                        <span>{field?.label || fieldKey}</span>
+                        <span>{cellHeaderLabel(list.key, fieldKey, field?.label || fieldKey)}</span>
                         {field?.isOrderable && (
                           <div className="-space-y-2">
                             <ChevronUp

@@ -4,6 +4,7 @@
  * Follows the same pattern as ItemPage
  */
 
+import { currencyFieldsFor } from '../../lib/listCellFormat'
 import { getListItemsAction } from '../../actions/getListItemsAction'
 import { getListByPath } from '../../actions/getListByPath'
 import { getAdminMetaAction } from '../../actions'
@@ -94,7 +95,7 @@ export async function ListPage({ params, searchParams }: PageProps) {
   }
   
   // Remove duplicates
-  selectedFields = [...new Set(selectedFields)]
+  selectedFields = [...new Set([...selectedFields, ...currencyFieldsFor(list.key, selectedFields, list.fields || {})])]
 
   // Fetch list items data with cache options
   const cacheOptions = {
