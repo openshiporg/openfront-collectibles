@@ -17,7 +17,7 @@
    "currencyCode": "usd",
    "currencySymbol": "$",
    "currencyName": "US Dollar",
-   "taxRate": 0.0,
+   "taxRate": 0.05,
    "paymentProviders": {
     "connect": [
      {
@@ -58,7 +58,7 @@
    "currencyCode": "eur",
    "currencySymbol": "€",
    "currencyName": "Euro",
-   "taxRate": 0.0,
+   "taxRate": 0.21,
    "paymentProviders": {
     "connect": [
      {
