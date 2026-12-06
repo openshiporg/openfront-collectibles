@@ -4,6 +4,7 @@
 
 'use server'
 
+import { redactSecrets } from '@/features/keystone/checkout/payment-record-data'
 import { keystoneClient } from '../lib/keystoneClient'
 import { getList } from './getList'
 import { getFieldTypeFromViewsIndex } from '../views/getFieldTypeFromViewsIndex'
@@ -142,7 +143,7 @@ export async function getListItemsAction(
     return {
       success: true,
       data: {
-        items: response.data.items || [],
+        items: (listKey === 'Payment' ? redactSecrets(response.data.items) : response.data.items) || [],
         count: response.data.count || 0
       }
     }

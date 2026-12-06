@@ -5,6 +5,7 @@
 
 'use server'
 
+import { redactSecrets } from '@/features/keystone/checkout/payment-record-data'
 import { keystoneClient } from '../lib/keystoneClient'
 import { getFieldTypeFromViewsIndex } from '../views/getFieldTypeFromViewsIndex'
 
@@ -121,9 +122,14 @@ export async function getItemAction(
       }
     }
 
+    // A payment's stored provider data never leaves the server with a client secret in it.
+    const data = list.key === 'Payment' && response.data?.item
+      ? { ...response.data, item: redactSecrets(response.data.item) }
+      : response.data
+
     return {
       success: true,
-      data: response.data
+      data
     }
   } catch (error) {
     console.error("Dashboard operation failed (details redacted).")
