@@ -1,4 +1,5 @@
 import { shopperError } from "../shopperError";
+import { preorderOpen } from "./preorder";
 // Pre-order allocation limits: a customer may hold at most the variant's limit across
 // this cart and their earlier, uncancelled orders. Guests are limited per cart.
 
@@ -6,9 +7,10 @@ import { shopperError } from "../shopperError";
 export async function assertPreorderLimit(prisma: any, { cartId, variantId, quantity, adding }: { cartId: string; variantId: string; quantity: number; adding?: number }) {
   const variant = await prisma.productVariant.findUnique({
     where: { id: variantId },
-    select: { preorder: true, preorderLimitPerCustomer: true, title: true, product: { select: { title: true } } },
+    select: { preorder: true, preorderReleaseDate: true, preorderLimitPerCustomer: true, title: true, product: { select: { title: true } } },
   });
-  const limit = variant?.preorder ? variant.preorderLimitPerCustomer : null;
+  // The limit is a pre-order term: it stops applying on the street date.
+  const limit = preorderOpen(variant) ? variant.preorderLimitPerCustomer : null;
   if (!limit) return;
   const cart = await prisma.cart.findUnique({ where: { id: cartId }, select: { userId: true } });
   const earlier = cart?.userId

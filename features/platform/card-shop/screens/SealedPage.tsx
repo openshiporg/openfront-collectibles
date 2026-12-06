@@ -1,3 +1,4 @@
+import { preorderOpen } from '@/features/keystone/lib/pokemon/preorder';
 import Link from 'next/link';
 import { SealedTile, money, releaseDay } from '@/features/storefront/components/cards';
 import { getSealedStock } from '../actions';
@@ -12,8 +13,8 @@ export async function SealedPage() {
   const response = await getSealedStock();
   if (!response.success) return <DeskFrame title="Sealed & pre-orders"><DeskError message={response.error} /></DeskFrame>;
   const { variants, soldByVariant, soldKnown } = response.data;
-  const preorders = variants.filter((v: any) => v.preorder);
-  const shelf = variants.filter((v: any) => !v.preorder);
+  const preorders = variants.filter((v: any) => preorderOpen(v));
+  const shelf = variants.filter((v: any) => !preorderOpen(v));
 
   return (
     <DeskFrame title="Sealed & pre-orders" meta={`${shelf.length} sealed products · ${preorders.length} pre-orders`}>

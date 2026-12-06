@@ -3,6 +3,7 @@ import { permissions } from '../access';
 import { requireHumanOwnerId } from '../security/customer-personalization-owner';
 import { CHECKLISTS } from '../lib/pokemon/checklists';
 import { CONDITION_ORDER, largeCardImage, numberSortKey } from '../lib/pokemon/card-enums';
+import { preorderOpen, setReleaseStatus } from '../lib/pokemon/preorder';
 import { buylistOffersFromMarket, chooseRule, suggestPrice, type Rule } from '../lib/pokemon/pricing';
 
 // Pokémon card shop commands: catalog import, market readings, repricing, and the
@@ -331,7 +332,7 @@ async function publishedStock(prisma: any, currencyCode: string, where: Record<s
         id: variant.id, title: variant.title, stockKind: variant.stockKind, condition: variant.cardCondition, finish: variant.cardFinish,
         language: variant.cardLanguage, quantity: variant.manageInventory ? Math.max(0, variant.inventoryQuantity) : null,
         available: !variant.manageInventory || variant.allowBackorder || variant.inventoryQuantity > 0,
-        preorder: variant.preorder, preorderReleaseDate: variant.preorderReleaseDate?.toISOString() ?? null,
+        preorder: preorderOpen(variant), preorderReleaseDate: variant.preorderReleaseDate?.toISOString() ?? null,
         preorderLimitPerCustomer: variant.preorderLimitPerCustomer ?? null,
         priceMinor: variant.prices[0]?.amount ?? null,
       })),
@@ -345,7 +346,7 @@ function setProjection(set: any) {
   return {
     handle: set.handle, name: set.name, code: set.code || null, series: set.series || null,
     printedTotal: set.printedTotal ?? null, totalCards: set.totalCards ?? null,
-    releaseDate: set.releaseDate?.toISOString() ?? null, releaseStatus: set.releaseStatus,
+    releaseDate: set.releaseDate?.toISOString() ?? null, releaseStatus: setReleaseStatus(set.releaseStatus, set.releaseDate),
     logoUrl: set.logoUrl || null, symbolUrl: set.symbolUrl || null,
   };
 }

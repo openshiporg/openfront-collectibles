@@ -5,6 +5,7 @@ import { cache } from 'react';
 import { revalidatePath } from 'next/cache';
 import { openfrontClient } from '../config';
 import { getAuthHeaders } from './cookies';
+import { preorderOpen, setReleaseStatus } from '@/features/keystone/lib/pokemon/preorder';
 
 // Pokémon card reads for the storefront: sets, set checklists, a card's market, the
 // collector's binder and want list. Each read fails soft to an empty state.
@@ -55,6 +56,16 @@ export type CardSet = {
   cardsStocked?: number;
   sealedStocked?: number;
 };
+
+/** Pre-order and release state as of now (the street date is read on each request). */
+function onRead<T extends { catalogItem?: any; productVariants?: any[] }>(product: T): T {
+  const set = product.catalogItem?.collectibleSet;
+  return {
+    ...product,
+    catalogItem: set ? { ...product.catalogItem, collectibleSet: { ...set, releaseStatus: setReleaseStatus(set.releaseStatus, set.releaseDate) } } : product.catalogItem,
+    productVariants: (product.productVariants ?? []).map((v) => ({ ...v, preorder: preorderOpen(v) })),
+  };
+}
 
 async function signedIn() {
   const headers = await getAuthHeaders();
@@ -110,7 +121,7 @@ export const getProductCard = cache(async function (handle: string) {
         }
       }
     `, { handle });
-    return result.product ?? null;
+    return result.product ? onRead(result.product) : null;
   } catch {
     return null;
   }
@@ -210,6 +221,31 @@ export type CardShelfQuery = {
   offset?: number;
 };
 
+/**
+ * One read of the matching published products per request. The key is the filter as a string, so
+ * the shelf, its filter menus and the home page share a single read when they ask for the same set.
+ */
+const readCardProducts = cache(async function (whereJson: string, countryCode: string): Promise<CardProduct[]> {
+  const where = JSON.parse(whereJson);
+  const result: any = await openfrontClient.request(gql`
+      query CardProducts($where: ProductWhereInput!, $countryCode: String!) {
+        products(where: $where, take: 400, orderBy: [{ createdAt: desc }]) {
+          id title handle subtitle thumbnail createdAt
+          catalogItem {
+            id handle kind title cardNumber numberSort rarity imageUrl imageLargeUrl sealedFormat
+            collectibleSet { handle name code releaseDate releaseStatus logoUrl }
+            marketPrices(where: { grade: { equals: "" } }, orderBy: [{ observedAt: desc }], take: 4) { finish marketMinor observedAt }
+          }
+          productVariants {
+            id title stockKind cardCondition cardFinish cardLanguage inventoryQuantity preorder preorderReleaseDate preorderLimitPerCustomer
+            prices(where: { region: { countries: { some: { iso2: { equals: $countryCode } } } } }) { amount currency { code } }
+          }
+        }
+      }
+    `, { where, countryCode });
+  return (result.products ?? []).map(onRead);
+});
+
 /** Published card products with their catalog card, set and stock; filtered, then sorted here. */
 export const getCardProducts = cache(async function (query: CardShelfQuery): Promise<{ products: CardProduct[]; count: number }> {
   const variantWhere: Record<string, unknown> = {
@@ -247,23 +283,7 @@ export const getCardProducts = cache(async function (query: CardShelfQuery): Pro
     if (AND.length) where.AND = AND;
   }
   try {
-    const result: any = await openfrontClient.request(gql`
-      query CardProducts($where: ProductWhereInput!, $countryCode: String!) {
-        products(where: $where, take: 400, orderBy: [{ createdAt: desc }]) {
-          id title handle subtitle thumbnail createdAt
-          catalogItem {
-            id handle kind title cardNumber numberSort rarity imageUrl imageLargeUrl sealedFormat
-            collectibleSet { handle name code releaseDate releaseStatus logoUrl }
-            marketPrices(where: { grade: { equals: "" } }, orderBy: [{ observedAt: desc }], take: 4) { finish marketMinor observedAt }
-          }
-          productVariants {
-            id title stockKind cardCondition cardFinish cardLanguage inventoryQuantity preorder preorderReleaseDate preorderLimitPerCustomer
-            prices(where: { region: { countries: { some: { iso2: { equals: $countryCode } } } } }) { amount currency { code } }
-          }
-        }
-      }
-    `, { where, countryCode: query.countryCode });
-    let products: CardProduct[] = result.products ?? [];
+    let products: CardProduct[] = [...await readCardProducts(JSON.stringify(where), query.countryCode)];
     const low = (p: CardProduct) => {
       const amounts = p.productVariants.filter((v) => v.inventoryQuantity > 0 || v.preorder).flatMap((v) => v.prices.map((x) => x.amount));
       return amounts.length ? Math.min(...amounts) : Number.POSITIVE_INFINITY;
