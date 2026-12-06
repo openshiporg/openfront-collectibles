@@ -68,7 +68,13 @@
 .tc-sheet[data-actions="true"] { --tc-action-col: 64px; }
 @media (min-width: 768px) {
   .tc-sheet-head { display: grid; }
-  .tc-sheet { --tc-row-cols: 18px 52px minmax(0, 1fr) 30px 166px 76px 80px var(--tc-action-col); }
+  /* The run column holds five tappable cells: 44px each on touch, compact with a mouse. */
+  .tc-sheet { --tc-row-cols: 18px 52px minmax(0, 1fr) 30px 232px 76px 80px var(--tc-action-col); }
+}
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  .tc-sheet { --tc-row-cols: 18px 52px minmax(0, 1fr) 30px 182px 76px 80px var(--tc-action-col); }
+  .tc-sheet button.tc-run-cell { min-width: 34px; height: 32px; }
+  .tc-sheet span.tc-run-cell { min-width: 34px; height: 32px; }
 }
 
 .tc-row {
