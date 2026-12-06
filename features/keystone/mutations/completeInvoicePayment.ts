@@ -1,3 +1,4 @@
+import { paymentRecordData } from '../checkout/payment-record-data';
 import { capturePayment, getPaymentStatus } from "../utils/paymentProviderAdapter";
 import { assertInvoiceAccess } from "../security/invoice-access";
 import {
@@ -129,7 +130,7 @@ async function completeInvoicePayment(
         status: "captured",
         amount: invoice.totalAmount,
         currencyCode: invoice.currency.code,
-        data: result,
+        data: paymentRecordData(result),
         metadata: { invoiceId: invoice.id, idempotencyKey: key },
         capturedAt: new Date(),
         userId: invoice.account.user.id,

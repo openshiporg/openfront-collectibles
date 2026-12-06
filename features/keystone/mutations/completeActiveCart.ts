@@ -1,3 +1,4 @@
+import { paymentRecordData } from '../checkout/payment-record-data';
 import { shopperError } from "../lib/shopperError";
 import {
   assertCartAccess,
@@ -694,12 +695,12 @@ async function createPaymentRecord(
         status: 'captured',
         amount: cart.rawTotal,
         currencyCode: cart.region.currency.code,
-        data: {
+        data: paymentRecordData({
           ...selectedSession.data,
           ...paymentResult.data,
           paymentProviderId: selectedSession.paymentProvider.id,
           paymentIntentId: paymentResult.paymentIntentId,
-        },
+        }),
         metadata: { checkoutIdempotencyKey: checkoutKey(cart.id) },
         idempotencyKey: checkoutKey(cart.id),
         capturedAt: new Date(),
@@ -756,12 +757,12 @@ async function createPendingManualPayment(selectedSession: any, order: any, cart
         status: 'pending',
         amount: cart.rawTotal,
         currencyCode: cart.region.currency.code,
-        data: {
+        data: paymentRecordData({
           ...selectedSession.data,
           paymentProviderId: selectedSession.paymentProvider.id,
           paymentProviderCode: selectedSession.paymentProvider.code,
           manual: true,
-        },
+        }),
         metadata: { checkoutIdempotencyKey: checkoutKey(cart.id) },
         idempotencyKey: checkoutKey(cart.id),
         paymentCollectionId: cart.paymentCollection.id,

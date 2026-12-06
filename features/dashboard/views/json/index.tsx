@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge'
 import { FieldContainer } from '@/components/ui/field-container'
 import { FieldLabel } from '@/components/ui/field-label'
 import { FieldDescription } from '@/components/ui/field-description'
+import { redactSecrets } from '@/features/keystone/checkout/payment-record-data'
 import type {
   FieldController,
   FieldControllerConfig,
@@ -69,7 +70,7 @@ export function Field({
 }
 
 export function Cell({ item, field, value }: CellProps) {
-  const fieldValue = value ?? item[field.path]
+  const fieldValue = redactSecrets(value ?? item[field.path])
   return (
     <div className="flex items-center gap-2">
       {fieldValue ? (
@@ -86,7 +87,7 @@ export function Cell({ item, field, value }: CellProps) {
 }
 
 export function CardValue({ item, field }: CellProps) {
-  const value = item[field.path]
+  const value = redactSecrets(item[field.path])
   return (
     <div>
       <div className="text-sm font-medium">{field.label}</div>
@@ -131,7 +132,8 @@ export function controller(config: Config): FieldController<string> {
       const value = data[config.path]
       // null is equivalent to Prisma.DbNull, and we show that as an empty input
       if (value === null) return ''
-      return JSON.stringify(value, null, 2)
+      // Payment records are read-only, so hiding a stored client secret here can never be saved back.
+      return JSON.stringify(config.listKey === 'Payment' ? redactSecrets(value) : value, null, 2)
     },
     serialize: value => {
       if (!value) return { [config.path]: null }
