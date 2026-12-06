@@ -9,7 +9,7 @@ interface StorefrontServerProps {
     categoryId?: string;
     collectionId?: string;
     limit?: number;
-  };
+  } | null;
   prefetchUser?: boolean;
   prefetchCart?: boolean;
   prefetchCollections?: boolean;

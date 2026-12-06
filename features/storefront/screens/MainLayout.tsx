@@ -9,6 +9,7 @@ export async function MainLayout({ children }: { children: React.ReactNode }) {
 
   return (
     <StorefrontServer
+      prefetchProducts={null}
       prefetchUser={true}
       prefetchCart={true}
       prefetchCollections={true}
