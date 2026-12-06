@@ -97,11 +97,9 @@ export function FilterBar({ list, selectedFields = new Set() }: FilterBarProps) 
               className="pl-9 w-full h-10 rounded-lg placeholder:text-muted-foreground/80"
               value={searchString}
               onChange={(e) => setSearchString(e.target.value)}
-              placeholder={`Search by ${
-                searchLabels.length
-                  ? searchLabels.join(", ").toLowerCase()
-                  : "ID"
-              }`}
+              placeholder={`Search ${String(list.plural || list.label || "records").toLowerCase()}`}
+              aria-label={`Search ${String(list.plural || list.label || "records").toLowerCase()}`}
+              title={searchLabels.length ? `Searches ${searchLabels.join(", ").toLowerCase()}` : undefined}
             />
           </form>
         </div>

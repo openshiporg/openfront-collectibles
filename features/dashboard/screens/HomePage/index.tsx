@@ -142,11 +142,12 @@ export async function HomePage() {
     <PageContainer title="Dashboard" header={header} breadcrumbs={breadcrumbs}>
       <div className="w-full max-w-4xl p-4 md:p-6 flex flex-col gap-8">
         <ShopOverview hiddenPaths={hiddenPaths} />
-        <div className="mb-4">
-          <h2 className="tracking-wide uppercase font-medium mb-2 text-muted-foreground text-sm">
+        <details className="group mb-4">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm font-medium uppercase tracking-wide text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <span className="transition-transform group-open:rotate-90" aria-hidden="true">›</span>
             All records · {enhancedLists.length}
-          </h2>
-          
+          </summary>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2 md:gap-4">
             {enhancedLists.map((list: any) => (
               <ListCard
@@ -157,7 +158,7 @@ export async function HomePage() {
               />
             ))}
           </div>
-        </div>
+        </details>
       </div>
     </PageContainer>
   )

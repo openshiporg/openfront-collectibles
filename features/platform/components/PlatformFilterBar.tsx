@@ -121,11 +121,9 @@ export function PlatformFilterBar({
               className="h-10 w-full rounded-full border-0 bg-muted pl-10 text-sm shadow-[inset_0_1px_2px_rgb(0_0_0/0.06)] placeholder:text-muted-foreground/80 focus-visible:bg-background dark:bg-muted/60"
               value={searchString}
               onChange={(e) => setSearchString(e.target.value)}
-              placeholder={`Search by ${
-                searchLabels.length
-                  ? searchLabels.join(", ").toLowerCase()
-                  : "ID"
-              }`}
+              placeholder={`Search ${String(list.plural || list.label || "records").toLowerCase()}`}
+              aria-label={`Search ${String(list.plural || list.label || "records").toLowerCase()}`}
+              title={searchLabels.length ? `Searches ${searchLabels.join(", ").toLowerCase()}` : undefined}
             />
           </form>
         </div>
