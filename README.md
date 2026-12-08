@@ -25,6 +25,8 @@ The demo is "Eighth Street Cards", a fictional shop created by the dashboard's n
 
 [Learn more →](https://openship.org/products/openfront-collectibles)
 
+[Documentation →](https://docs.openship.org/docs/openfront/collectibles/)
+
 ## The Openfront Ecosystem
 
 Every Openfront is open source and self-hostable. Try any of them on its live demo.
