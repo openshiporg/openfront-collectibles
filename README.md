@@ -16,6 +16,8 @@ Openfront Collectibles is a self-hostable shop for Pokémon trading cards: singl
 |---|---|
 | **Storefront** | [collectibles.openship.org](https://collectibles.openship.org) |
 | **Dashboard** | [collectibles.openship.org/dashboard](https://collectibles.openship.org/dashboard) |
+| **User** | `collectibles@openship.org` |
+| **Password** | `JZ-L8dTq7lRE6Tu8dAofAhi7` |
 
 The demo is "Eighth Street Cards", a fictional shop created by the dashboard's normal onboarding (Complete card shop). Its catalog is 19 real sets with real TCGplayer market prices; its slab certificates are labelled samples.
 
