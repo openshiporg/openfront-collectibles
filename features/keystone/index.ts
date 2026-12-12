@@ -17,6 +17,7 @@ import { findOAuthToken } from "./security/oauth-credentials";
 import { attenuateScopesToOwnerRole } from './oauth/owner-scope-ceiling';
 import { pooledDatabaseUrl } from './database-url';
 import { throwKeystonePrismaErrors } from './lib/keystonePrismaErrors';
+import { withMcpBearerSessions } from "./mcp-oauth/session";
 // Add rate limiting on storefront queries and mutations
 // import { ApolloArmor } from "@escape.tech/graphql-armor";
 // import { applyMiddleware } from "graphql-middleware";
@@ -495,7 +496,8 @@ export default withAuth(
         isAccessAllowed: ({ session }) => permissions.canAccessDashboard({ session }),
         basePath
       },
-      session: statelessSessions(sessionConfig),
+      // MCP OAuth bearer tokens resolve to the approving user; everything else is unchanged.
+      session: withMcpBearerSessions(statelessSessions(sessionConfig)),
     })
   )
 );
