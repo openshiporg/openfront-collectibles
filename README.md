@@ -1,4 +1,4 @@
-![openfront-collectibles](.github/logo.svg)
+![openfront-collectibles](https://github.com/user-attachments/assets/875d7d34-0ddc-4f3b-95a2-ba347abdb7d7)
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fopenshiporg%2Fopenfront-collectibles&env=DATABASE_URL%2CSESSION_SECRET%2CS3_BUCKET_NAME%2CS3_REGION%2CS3_ACCESS_KEY_ID%2CS3_SECRET_ACCESS_KEY)
 
