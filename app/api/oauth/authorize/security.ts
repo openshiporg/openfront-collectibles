@@ -66,6 +66,20 @@ export function openAuthorizationRequest(
   return request;
 }
 
+// OAuthToken.codeChallenge is a non-nullable text field: Keystone rejects null.
+// Confidential clients (Openship: client_secret, no PKCE) send no challenge, so
+// omit both fields and the token route skips verification. When a challenge is
+// present it is always stored, so the token route still demands the verifier.
+export function pkceTokenFields(
+  request: Pick<OAuthAuthorizationRequest, "codeChallenge" | "codeChallengeMethod">
+): { codeChallenge?: string; codeChallengeMethod?: "plain" | "S256" } {
+  if (!request.codeChallenge) return {};
+  return {
+    codeChallenge: request.codeChallenge,
+    codeChallengeMethod: request.codeChallengeMethod || "plain",
+  };
+}
+
 export function escapeHtml(value: unknown): string {
   return String(value ?? "").replace(/[&<>"']/g, character => ({
     "&": "&amp;",

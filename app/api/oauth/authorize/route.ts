@@ -12,6 +12,7 @@ import { ownerRoleAllowsScope } from '@/features/keystone/oauth/owner-scope-ceil
 import {
   escapeHtml,
   openAuthorizationRequest,
+  pkceTokenFields,
   sealAuthorizationRequest,
 } from "./security";
 
@@ -244,8 +245,7 @@ export async function POST(request: NextRequest) {
         redirectUri: authorizationRequest.redirectUri,
         expiresAt: new Date(Date.now() + 10 * 60 * 1000),
         state: authorizationRequest.state,
-        codeChallenge: authorizationRequest.codeChallenge,
-        codeChallengeMethod: authorizationRequest.codeChallengeMethod,
+        ...pkceTokenFields(authorizationRequest),
         isRevoked: "false",
         user: { connect: { id: context.session.itemId } },
       },
