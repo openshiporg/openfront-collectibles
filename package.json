@@ -4,6 +4,7 @@
   "license": "MIT",
   "private": true,
   "scripts": {
+    "test": "node --import tsx --test features/keystone/checkout/payment-record-data.test.ts features/keystone/lib/internal-origin.test.ts features/keystone/lib/keystonePrismaErrors.test.ts features/keystone/lib/pokemon/preorder.test.ts features/platform/lib/date-fields.test.ts features/platform/lib/plural.test.ts features/platform/lib/select-options.test.ts tests/api-key-owner-recheck.test.ts tests/cart-refusal.test.ts tests/customer-order-gift-card.test.ts tests/dashboard-error-boundary.test.ts tests/fable-audit-fixes.test.ts tests/gift-card-tender.test.ts tests/guest-retire-after-validation.test.ts tests/lifecycles.test.ts tests/oauth-authorize-pkce.test.ts tests/shopper-error.test.ts tests/trade-in-buylist-cap.test.ts && node --test tests/*.test.cjs",
     "dev": "keystone build --no-ui && npm run migrate && next dev",
     "build": "keystone build --no-ui && next build",
     "release:migrate": "prisma migrate deploy",
