@@ -38,10 +38,15 @@ export async function CardShelf({
     }),
   ])
   const pages = Math.max(1, Math.ceil(count / PAGE))
+  const stalePage = count > 0 && page > pages
   const filtered = Object.entries(params).some(([k, v]) => v && k !== "page")
   const pageHref = (n: number) => {
-    const q = new URLSearchParams(Object.entries(params).filter(([k, v]) => v && k !== "page") as [string, string][])
-    if (n > 1) q.set("page", String(n))
+    const q = new URLSearchParams()
+    for (const [key, value] of Object.entries(params)) {
+      if (key === "page" || value == null) continue
+      for (const entry of Array.isArray(value) ? value : [value]) q.append(key, entry)
+    }
+    if (n > 1 || !q.size) q.set("page", String(n))
     return `?${q.toString()}`
   }
 
@@ -62,7 +67,12 @@ export async function CardShelf({
       <p className="tc-num text-[13px] text-cx-ink-3" aria-live="polite">{count} {count === 1 ? "product" : "products"}</p>
       {products.length === 0 ? (
         <div className="grid gap-3 border-y border-cx-line py-10">
-          {filtered ? (
+          {stalePage ? (
+            <p role="status" className="text-[18px] font-semibold text-cx-ink">
+              This page is no longer available.{" "}
+              <Link href={pageHref(pages)} className="underline underline-offset-4 hover:text-cx-ink">Go to page {pages}</Link>
+            </p>
+          ) : filtered ? (
             <>
               <p className="text-[18px] font-semibold text-cx-ink">Nothing matches these filters</p>
               <p className="max-w-[60ch] text-[15px] leading-[1.5] text-cx-ink-2">
