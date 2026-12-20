@@ -44,6 +44,7 @@ export function CardDetail({
   set,
   readings,
   grade,
+  gradedOnly,
   slabYear,
   purchase,
   title,
@@ -57,6 +58,7 @@ export function CardDetail({
   set: CardSet | null
   readings: Reading[]
   grade?: GradeFace | null
+  gradedOnly?: boolean
   slabYear?: number | null
   purchase?: ReactNode
   title?: string
@@ -67,10 +69,11 @@ export function CardDetail({
   const nearMint = readings.filter((r) => !r.grade && !r.condition)
   const finishes = [...new Set(nearMint.map((r) => r.finish ?? "normal"))]
   const sealed = card.kind === "sealed"
+  const gradedShelf = grade || gradedOnly
   const face = { id: card.id, name: card.name, number: card.number, rarity: card.rarity, setName: set?.name, imageUrl: card.imageUrl, imageLargeUrl: card.imageLargeUrl }
 
   return (
-    <><nav className="deneb-breadcrumb" aria-label="Breadcrumb"><Link href={`/${countryCode}/store${sealed ? "?kind=sealed" : grade ? "?kind=graded" : "?kind=raw"}`}>{sealed ? "Sealed" : grade ? "Graded" : "Singles"}</Link><span>/</span>{set ? <><Link href={`/${countryCode}/sets/${set.handle}`}>{set.name}</Link><span>/</span></> : null}<span>{card.name} {card.number}</span></nav><div className="tc deneb-detail">
+    <><nav className="deneb-breadcrumb" aria-label="Breadcrumb"><Link href={`/${countryCode}/store${sealed ? "?kind=sealed" : gradedShelf ? "?kind=graded" : "?kind=raw"}`}>{sealed ? "Sealed" : gradedShelf ? "Graded" : "Singles"}</Link><span>/</span>{set ? <><Link href={`/${countryCode}/sets/${set.handle}`}>{set.name}</Link><span>/</span></> : null}<span>{card.name} {card.number}</span></nav><div className="tc deneb-detail">
       <div className="deneb-detail-art">
         {grade ? (
           <SlabView card={face} grade={grade} year={slabYear} eager />

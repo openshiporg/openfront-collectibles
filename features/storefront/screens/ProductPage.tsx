@@ -133,6 +133,7 @@ export async function ProductPage(props: Props) {
           set={set}
           readings={market?.readings ?? []}
           grade={grade}
+          gradedOnly={graded && variants.every((v: any) => v.stockKind === "graded")}
           slabYear={item.collectibleSet?.releaseDate ? new Date(item.collectibleSet.releaseDate).getUTCFullYear() : null}
           primaryFinish={variants.find((v: any) => v.finish)?.finish ?? null}
           preorder={preorderVariant ? { releaseDate: preorderVariant.preorderReleaseDate, limit: preorderVariant.preorderLimitPerCustomer } : null}
