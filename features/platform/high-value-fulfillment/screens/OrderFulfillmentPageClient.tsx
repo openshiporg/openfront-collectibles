@@ -21,7 +21,7 @@ function CheckRow({ name, label, defaultChecked }: { name: string; label: string
   );
 }
 
-export function OrderFulfillmentPageClient({ order, requirements, evidence }: { order: any; requirements: any[]; evidence: any[] }) {
+export function OrderFulfillmentPageClient({ order, requirements, evidence, evidenceCount }: { order: any; requirements: any[]; evidence: any[]; evidenceCount: number }) {
   const current = requirements[0];
   const hasSlab = (order.lineItems ?? []).some((l: any) => l.productVariant?.stockKind === 'graded');
   const currency = String(order.currency?.code || '').toUpperCase();
@@ -123,7 +123,10 @@ export function OrderFulfillmentPageClient({ order, requirements, evidence }: { 
           </section>
 
           <section>
-            <SectionTitle meta={evidence.length}>Shipment evidence</SectionTitle>
+            <SectionTitle meta={evidenceCount}>Shipment evidence</SectionTitle>
+            {evidenceCount > evidence.length && (
+              <p className="py-2 text-sm text-muted-foreground">Latest {evidence.length} of {evidenceCount} records shown</p>
+            )}
             <ListBand>
               {evidence.length === 0 && <div className="px-4 py-3.5 text-sm text-muted-foreground">No evidence</div>}
               {evidence.map((item) => (

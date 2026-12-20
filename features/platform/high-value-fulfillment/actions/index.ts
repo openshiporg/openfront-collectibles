@@ -60,7 +60,8 @@ export async function getOrderFulfillment(orderId: string) {
         lineItems { id title quantity sku variantTitle formattedTotal productVariant { stockKind } }
         fulfillments(orderBy: [{ createdAt: desc }]) { id shippedAt canceledAt createdAt shippingLabels { id carrier trackingNumber status } }
       }
-      requirements: fulfillmentRequirements(where: $req, orderBy: [{ createdAt: desc }]) {
+      requirementCount: fulfillmentRequirementsCount(where: $req)
+      requirements: fulfillmentRequirements(where: $req, orderBy: [{ createdAt: desc }, { id: desc }]) {
         id declaredValueMinor currencyCode signatureRequired insuranceRequested insuranceProviderReference packagingInstructions createdAt
         orderLineItem { id title }
       }
@@ -69,20 +70,45 @@ export async function getOrderFulfillment(orderId: string) {
   );
   if (!response.success) return { success: false as const, error: response.error };
   if (!response.data.order) return { success: true as const, data: null };
-  const requirements: any[] = response.data.requirements ?? [];
+  if (response.data.order.id !== orderId) return { success: false as const, error: 'Unexpected order' };
+  const { lineItems, fulfillments } = response.data.order;
+  if (!Array.isArray(lineItems) || !Array.isArray(fulfillments) ||
+      lineItems.some((line: any) => !line?.id) || fulfillments.some((item: any) => !item?.id)) {
+    return { success: false as const, error: 'Incomplete order details' };
+  }
+  const lineIds = new Set(lineItems.map((line: any) => line.id));
+  const shipmentIds = new Set(fulfillments.map((item: any) => item.id));
+  const requirements = response.data.requirements;
+  if (!Array.isArray(requirements) || requirements.length !== response.data.requirementCount ||
+      requirements.some((row: any) => !row?.id || (row.orderLineItem && !lineIds.has(row.orderLineItem.id)))) {
+    return { success: false as const, error: 'Incomplete shipping requirements' };
+  }
+  const requirementIds = new Set(requirements.map((r: any) => r.id));
+  if (requirementIds.size !== requirements.length) return { success: false as const, error: 'Duplicate shipping requirements' };
   let evidence: any[] = [];
+  let evidenceCount = 0;
   if (requirements.length) {
     const ev = await keystoneClient(
       `query ShipmentEvidence($where: ShipmentEvidenceWhereInput!) {
-        shipmentEvidences(where: $where, orderBy: [{ observedAt: desc }], take: 200) {
+        evidenceCount: shipmentEvidencesCount(where: $where)
+        shipmentEvidences(where: $where, orderBy: [{ observedAt: desc }, { id: desc }], take: 200) {
           id type provider providerReference observedAt status publicSummary disclaimer requirement { id } fulfillment { id }
         }
       }`,
       { where: { requirement: { id: { in: requirements.map((r) => r.id) } } } }
     );
-    evidence = ev.success ? ev.data.shipmentEvidences ?? [] : [];
+    if (!ev.success) return { success: false as const, error: 'Shipment evidence unavailable' };
+    const rows = ev.data.shipmentEvidences;
+    evidenceCount = ev.data.evidenceCount;
+    if (!Number.isInteger(evidenceCount) || !Array.isArray(rows) ||
+        rows.length !== Math.min(evidenceCount, 200) ||
+        new Set(rows.map((row: any) => row?.id)).size !== rows.length ||
+        rows.some((row: any) => !row?.id || !requirementIds.has(row.requirement?.id) || (row.fulfillment && !shipmentIds.has(row.fulfillment.id)))) {
+      return { success: false as const, error: 'Incomplete shipment evidence' };
+    }
+    evidence = rows;
   }
-  return { success: true as const, data: { order: response.data.order, requirements, evidence } };
+  return { success: true as const, data: { order: response.data.order, requirements, evidence, evidenceCount } };
 }
 
 function refresh(orderId: string) {
