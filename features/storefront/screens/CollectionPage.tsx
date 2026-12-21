@@ -39,14 +39,21 @@ const PRODUCT_LIMIT = 12
 //   return staticParams
 // }
 
+async function readCollection(handle: string): Promise<StorefrontCollection | undefined> {
+  const result = await getCollectionByHandle(handle).catch(() => undefined)
+  const collection = result?.productCollection
+  // Only a successful, explicit null confirms a missing collection.
+  if (collection === null) notFound()
+  if (!collection || collection.handle !== handle ||
+      typeof collection.id !== 'string' || !collection.id.trim() ||
+      typeof collection.title !== 'string' || !collection.title.trim()) return undefined
+  return collection
+}
+
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const params = await props.params // Await params in Next.js 15
-  // Fetch collection using the new function and structure
-  const { productCollection: collection }: { productCollection: StorefrontCollection | null } = await getCollectionByHandle(params.handle)
-
-  if (!collection) {
-    notFound()
-  }
+  const collection = await readCollection(params.handle)
+  if (!collection) return { title: 'Collection unavailable' }
 
   const metadata = {
     title: `${collection.title}`,
@@ -60,11 +67,14 @@ export async function CollectionPage(props: Props) {
   const searchParams = await props.searchParams // Await searchParams in Next.js 15
   const params = await props.params // Await params in Next.js 15
 
-  // Fetch collection using the new function and structure
-  const { productCollection: collection }: { productCollection: StorefrontCollection | null } = await getCollectionByHandle(params.handle)
-
+  const collection = await readCollection(params.handle)
   if (!collection) {
-    notFound()
+    return (
+      <div className="mx-auto w-full max-w-[1320px] px-4 pb-20 pt-8 sm:px-6 sm:pt-12">
+        <h1 className="font-cx-display text-[44px] leading-none text-cx-ink sm:text-[64px]">Collection unavailable</h1>
+        <a className="mt-6 inline-block underline" href="">Try again</a>
+      </div>
+    )
   }
 
   return (
