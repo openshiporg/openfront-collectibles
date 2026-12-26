@@ -5,7 +5,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { Count, Dot, Pill, Track, type DotTone } from "./vault-primitives"
 
-export type StatusOption = { value: string; label: string; count?: number; tone?: DotTone }
+/** A null count is one that could not be read; it shows as a dash, never as 0. */
+export type StatusOption = { value: string; label: string; count?: number | null; tone?: DotTone }
 
 /**
  * Status filter for platform lists. Reads and writes the same `!status_matches`
@@ -19,7 +20,7 @@ export function StatusFilter({
   className,
 }: {
   statuses: StatusOption[]
-  allCount?: number
+  allCount?: number | null
   allLabel?: string
   param?: string
   className?: string
@@ -53,12 +54,12 @@ export function StatusFilter({
     <div className={cn("px-4 py-3 md:px-6", className)}>
       <Track label="Status">
         <Pill active={current === "all"} onClick={() => choose("all")}>
-          {allLabel} <Count>{allCount}</Count>
+          {allLabel} <Count>{allCount === null ? "–" : allCount}</Count>
         </Pill>
         {statuses.map((status) => (
           <Pill key={status.value} active={current === status.value} onClick={() => choose(status.value)}>
             {status.tone && <Dot tone={status.tone} className="translate-y-0" />}
-            {status.label} <Count>{status.count}</Count>
+            {status.label} <Count>{status.count === null ? "–" : status.count}</Count>
           </Pill>
         ))}
       </Track>

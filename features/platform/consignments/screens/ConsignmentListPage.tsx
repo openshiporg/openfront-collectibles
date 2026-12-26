@@ -44,7 +44,7 @@ export async function ConsignmentListPage({ searchParams }: PageProps) {
     getConsignmentOptions(),
   ]);
   const data = response.success ? response.data : { items: [], count: 0 };
-  const statusCounts = counts.success ? counts.data : { all: 0 };
+  const statusCounts = counts.success ? counts.data : null;
   const consignors = options.success ? options.data.consignors : [];
   const filtered = conditions.length > 0;
   const lastPage = Math.ceil(data.count / pageSize);
@@ -61,7 +61,7 @@ export async function ConsignmentListPage({ searchParams }: PageProps) {
   return (
     <PageContainer
       title="Consignments"
-      header={<PageTitle title="Consignments" meta={`${statusCounts.all ?? 0} intakes`} />}
+      header={<PageTitle title="Consignments" meta={statusCounts ? `${statusCounts.all ?? 0} intakes` : 'Intake counts could not be loaded. Reload the page.'} />}
       breadcrumbs={[
         { type: 'link', label: 'Dashboard', href: '/dashboard' },
         { type: 'page', label: 'Platform' },
@@ -72,8 +72,8 @@ export async function ConsignmentListPage({ searchParams }: PageProps) {
         <PlatformFilterBar list={list} customCreateButton={<CreateIntakeButton consignors={consignors} />} />
       </div>
       <StatusFilter
-        allCount={statusCounts.all}
-        statuses={INTAKE_STATUSES.map((value) => ({ value, label: humanize(value), count: statusCounts[value] ?? 0, tone: INTAKE_TONES[value] }))}
+        allCount={statusCounts ? statusCounts.all : null}
+        statuses={INTAKE_STATUSES.map((value) => ({ value, label: humanize(value), count: statusCounts ? statusCounts[value] ?? 0 : null, tone: INTAKE_TONES[value] }))}
       />
       <div className="px-4 pb-28 md:px-6 md:pb-10">
         {!response.success ? (
